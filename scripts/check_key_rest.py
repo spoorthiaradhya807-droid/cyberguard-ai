@@ -23,9 +23,6 @@ except urllib.error.HTTPError as error:
         err = json.loads(body)["error"]
         print("status:", err.get("status"))
         print("message:", err.get("message"))
-        for detail in err.get("details", []):
-            if "reason" in detail:
-                print("reason:", detail["reason"])
     except Exception:
         print(body[:500])
 except urllib.error.URLError as error:
