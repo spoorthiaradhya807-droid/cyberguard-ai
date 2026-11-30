@@ -1,9 +1,11 @@
 from fastapi import FastAPI
 
+from app.api import auth
 from app.config import get_settings
 
 settings = get_settings()
-app = FastAPI(title=settings.app_name, version="0.1.0")
+app = FastAPI(title=settings.app_name, version="0.3.0")
+app.include_router(auth.router)
 
 
 @app.get("/health")
@@ -13,4 +15,5 @@ def health() -> dict:
         "app": settings.app_name,
         "environment": settings.environment,
         "gemini_key_configured": bool(settings.google_api_key),
+        "auth_configured": len(settings.jwt_secret_key) >= 32,
     }

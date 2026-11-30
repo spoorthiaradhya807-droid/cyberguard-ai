@@ -7,3 +7,7 @@ langchain-core
 langchain-google-genai
 sqlalchemy>=2.0
 psycopg[binary]
+argon2-cffi
+pyjwt
+python-multipart
+email-validator
