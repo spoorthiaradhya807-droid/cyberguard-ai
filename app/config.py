@@ -13,6 +13,11 @@ class Settings(BaseSettings):
 
     google_api_key: str = ""
     gemini_model: str = "gemini-3.8-flash"
+    # Optional: limit how long the model "thinks" (0 = off). Leave unset for the model default.
+    gemini_thinking_budget: int | None = None
+    # Optional backup model, used only when the main model stays overloaded after retries.
+    gemini_fallback_model: str = ""
+    llm_retry_attempts: int = 4
 
     database_url: str = (
         "postgresql+psycopg://cyberguard:cyberguard_dev_password@localhost:5432/cyberguard"
@@ -22,6 +27,10 @@ class Settings(BaseSettings):
     jwt_secret_key: str = ""
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
+
+    # Agent workflow
+    max_agent_steps: int = 12
+    max_alert_chars: int = 20000
 
 
 @lru_cache

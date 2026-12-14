@@ -1,0 +1,47 @@
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+Severity = Literal["informational", "low", "medium", "high", "critical"]
+IndicatorType = Literal[
+    "ip", "domain", "url", "file_hash", "user", "host", "process",
+    "command_line", "file_path", "port", "event_id", "other",
+]
+
+
+class AgentTask(BaseModel):
+    agent: str
+    instruction: str
+
+
+class SupervisorPlan(BaseModel):
+    objective: str = Field(description="One or two sentences: what must be established")
+    tasks: list[AgentTask] = Field(description="One short instruction per specialist agent")
+
+
+class SupervisorChoice(BaseModel):
+    next_agent: str = Field(description="Exactly one name from the allowed list")
+    reason: str
+
+
+class Indicator(BaseModel):
+    type: IndicatorType
+    value: str = Field(description="Copied EXACTLY as written in the alert text")
+    reason: str
+    confidence: float = Field(description="0.0 to 1.0")
+
+
+class TriageResult(BaseModel):
+    alert_type: str = Field(description="Short category, e.g. 'Brute-force logon followed by success'")
+    severity: Severity
+    severity_rationale: str
+    summary: str
+    confidence: float = Field(description="0.0 to 1.0")
+    indicators: list[Indicator]
+
+
+class ReportDraft(BaseModel):
+    executive_summary: str
+    analysis: str
+    recommended_actions: list[str]
+    limitations: str

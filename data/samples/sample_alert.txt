@@ -1,0 +1,5 @@
+2026-11-29T02:14:07Z host=WS-FIN-07 user=jdoe
+EventID=4625 failed logon x48 within 6 minutes from 203.0.113.45 (workstation name: KALI)
+2026-11-29T02:20:31Z EventID=4624 successful logon for jdoe from 203.0.113.45
+2026-11-29T02:22:10Z process=winword.exe spawned powershell.exe -nop -w hidden -enc SQBFAFgA
+2026-11-29T02:22:44Z outbound connection from WS-FIN-07 to 198.51.100.23:4444

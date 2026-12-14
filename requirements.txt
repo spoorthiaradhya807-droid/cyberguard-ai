@@ -5,8 +5,9 @@ python-dotenv
 langgraph
 langchain-core
 langchain-google-genai
+langgraph-checkpoint-postgres
 sqlalchemy>=2.0
-psycopg[binary]
+psycopg[binary,pool]
 argon2-cffi
 pyjwt
 python-multipart

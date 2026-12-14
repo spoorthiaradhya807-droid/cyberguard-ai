@@ -1,0 +1,194 @@
+import re
+
+from langchain_core.messages import HumanMessage, SystemMessage
+
+from app.agents.schemas import ReportDraft
+from app.agents.state import InvestigationState, normalize_text, trace_entry
+
+REPORT_SYSTEM = """You write the prose sections of a security investigation report.
+You are given ONLY verified findings, each with an ID like F2.
+
+Rules:
+- Use only facts stated in the verified findings. Do not add new facts, indicators or causes.
+- After every factual statement, cite the finding ID in square brackets, e.g. [F2].
+- Recommended actions are RECOMMENDATIONS for a human analyst. Nothing is executed automatically.
+- In "limitations", state honestly what was not checked or cannot be concluded."""
+
+
+# ---------- deterministic checks (no LLM involved) ----------
+
+def check_findings(findings: list[dict], evidence: list[dict]) -> dict:
+    """A finding is supported only if its evidence exists and any quoted value appears in it."""
+    evidence_by_id = {e["id"]: e for e in evidence}
+    supported: list[str] = []
+    unsupported: list[dict] = []
+
+    for finding in findings:
+        reason = None
+        cited = finding.get("evidence_ids") or []
+        if not cited:
+            reason = "cites no evidence"
+        else:
+            missing = [e for e in cited if e not in evidence_by_id]
+            if missing:
+                reason = f"cites evidence that does not exist: {', '.join(missing)}"
+        if reason is None and finding.get("quote"):
+            quote = normalize_text(finding["quote"])
+            found = any(
+                quote in normalize_text(evidence_by_id[e]["content"]) for e in cited
+            )
+            if not found:
+                reason = "quoted value does not appear in the cited evidence"
+        if reason is None:
+            supported.append(finding["id"])
+        else:
+            unsupported.append({"id": finding["id"], "reason": reason})
+
+    total = len(findings)
+    return {
+        "checked": total,
+        "supported": supported,
+        "unsupported": unsupported,
+        "supported_ratio": (len(supported) / total) if total else 0.0,
+    }
+
+
+def check_report_citations(text: str, valid_ids: set[str]) -> list[str]:
+    """Return citation problems: finding IDs cited in prose that are not verified findings."""
+    cited: set[str] = set()
+    # Matches [F2] and also grouped citations such as [F1, F4, F5].
+    for group in re.findall(r"\[(F\d+(?:\s*,\s*F\d+)*)\]", text):
+        cited.update(part.strip() for part in group.split(","))
+    return [f"report cites {fid}, which is not a verified finding" for fid in sorted(cited - valid_ids)]
+
+
+def overall_confidence(findings: list[dict], check: dict) -> float:
+    """Heuristic (NOT calibrated): mean confidence of supported findings x supported ratio."""
+    by_id = {f["id"]: f for f in findings}
+    values = [by_id[i]["confidence"] for i in check["supported"] if i in by_id]
+    if not values:
+        return 0.0
+    return round((sum(values) / len(values)) * check["supported_ratio"], 3)
+
+
+def _cell(text: object) -> str:
+    return str(text).replace("|", "\\|").replace("\n", " ").strip()
+
+
+def build_report_markdown(state: InvestigationState, report: dict, check: dict, confidence: float) -> str:
+    findings = {f["id"]: f for f in state.get("findings", [])}
+    lines = [
+        f"# Investigation report: {state.get('title', 'Untitled')}",
+        "",
+        "**Status:** DRAFT - awaiting analyst approval",
+        f"**Alert type:** {state.get('alert_type', 'unknown')}  ",
+        f"**Preliminary severity:** {state.get('severity', 'unknown')}  ",
+        f"**Confidence (heuristic):** {confidence}",
+        "",
+        "## Executive summary",
+        report["executive_summary"],
+        "",
+        "## Analysis",
+        report["analysis"],
+        "",
+        "## Verified findings",
+        "| ID | Agent | Claim | Evidence | Confidence |",
+        "|---|---|---|---|---|",
+    ]
+    for fid in check["supported"]:
+        f = findings[fid]
+        lines.append(
+            f"| {f['id']} | {f['agent']} | {_cell(f['claim'])} | "
+            f"{', '.join(f['evidence_ids'])} | {f['confidence']:.2f} |"
+        )
+    if not check["supported"]:
+        lines.append("| - | - | No finding could be verified | - | - |")
+
+    lines += ["", "## Unsupported claims (excluded from conclusions)"]
+    if check["unsupported"]:
+        for item in check["unsupported"]:
+            claim = _cell(findings[item["id"]]["claim"])
+            lines.append(f"- {item['id']}: {claim} - **{item['reason']}**")
+    else:
+        lines.append("- None")
+
+    lines += ["", "## Recommended actions (NOT executed - for analyst decision)"]
+    actions = report.get("recommended_actions") or []
+    lines += [f"- {_cell(a)}" for a in actions] or ["- None"]
+
+    lines += ["", "## Evidence", "| ID | Source | Kind | Excerpt |", "|---|---|---|---|"]
+    for e in state.get("evidence", []):
+        excerpt = _cell(e["content"])[:200]
+        lines.append(f"| {e['id']} | {e['source']} | {e['kind']} | {excerpt} |")
+
+    lines += [
+        "",
+        "## Verification summary",
+        f"- Findings checked: {check['checked']}",
+        f"- Supported: {len(check['supported'])}",
+        f"- Unsupported: {len(check['unsupported'])}",
+        f"- Supported ratio: {check['supported_ratio']:.2f}",
+    ]
+    for issue in check.get("report_issues", []):
+        lines.append(f"- Report issue: {issue}")
+
+    lines += ["", "## Limitations", report["limitations"], ""]
+    return "\n".join(lines)
+
+
+# ---------- the agent node ----------
+
+def make_verification_node(llm):
+    structured = llm.with_structured_output(ReportDraft)
+
+    def verification_reporting(state: InvestigationState) -> dict:
+        findings = state.get("findings", [])
+        check = check_findings(findings, state.get("evidence", []))
+        confidence = overall_confidence(findings, check)
+        by_id = {f["id"]: f for f in findings}
+
+        if check["supported"]:
+            verified_text = "\n".join(
+                f"[{fid}] {by_id[fid]['claim']} (evidence: {', '.join(by_id[fid]['evidence_ids'])})"
+                for fid in check["supported"]
+            )
+            draft: ReportDraft = structured.invoke(
+                [
+                    SystemMessage(REPORT_SYSTEM),
+                    HumanMessage(
+                        f"Alert type: {state.get('alert_type')}\n"
+                        f"Preliminary severity: {state.get('severity')}\n\n"
+                        f"Verified findings:\n{verified_text}"
+                    ),
+                ]
+            )
+            report = draft.model_dump()
+            prose = " ".join([report["executive_summary"], report["analysis"]])
+            check["report_issues"] = check_report_citations(prose, set(check["supported"]))
+        else:
+            report = {
+                "executive_summary": "No finding could be verified against the evidence.",
+                "analysis": "The agents' claims were not supported by the available evidence, "
+                "so no conclusions are drawn.",
+                "recommended_actions": ["Review the raw alert manually."],
+                "limitations": "Report generated without model analysis because nothing was verified.",
+            }
+            check["report_issues"] = []
+
+        check["overall_confidence"] = confidence
+        markdown = build_report_markdown(state, report, check, confidence)
+        return {
+            "verification": check,
+            "report": report,
+            "report_markdown": markdown,
+            "completed_agents": ["verification_reporting"],
+            "trace": [
+                trace_entry(
+                    "verification_reporting",
+                    f"Verified {len(check['supported'])}/{check['checked']} findings; "
+                    f"{len(check['unsupported'])} unsupported; confidence {confidence}.",
+                )
+            ],
+        }
+
+    return verification_reporting
