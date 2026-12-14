@@ -87,6 +87,39 @@ def _cell(text: object) -> str:
     return str(text).replace("|", "\\|").replace("\n", " ").strip()
 
 
+def _threat_intel_section(state: InvestigationState, check: dict) -> list[str]:
+    entries = state.get("threat_intel") or []
+    skipped = state.get("ti_skipped") or []
+    if state.get("ti_status") == "declined":
+        lines = ["", "## Threat intelligence (ThreatFox)",
+                 "_Not performed: the analyst declined to send indicators to ThreatFox._"]
+    elif entries:
+        lines = ["", "## Threat intelligence (ThreatFox - analyst to review)",
+                 "| Indicator | Type | ThreatFox result | Reporter confidence | Agent assessment |", "|---|---|---|---|---|"]
+        for e in entries:
+            if e["status"] in ("matched", "no_match") and e.get("finding_id") not in check["supported"]:
+                continue
+            if e["status"] == "matched":
+                top = e["matches"][0]
+                level = top["confidence_level"]
+                result = f"{top['threat_type']}: {top['malware']} ({len(e['matches'])} match(es))"
+                confidence = f"{level}%" if level is not None else "unknown"
+                judge = f"{e['relation']}: {e['rationale']}" if e.get("rationale") else e.get("relation", "")
+            elif e["status"] == "no_match":
+                result, confidence, judge = "no match", "-", "-"
+            else:
+                result, confidence, judge = ("lookup failed" if e["status"] == "error" else "not looked up"), "-", "-"
+            lines.append(f"| {_cell(e['value'])} | {e['type']} | {_cell(result)} | {confidence} | {_cell(judge)} |")
+        lines += ["", "_A match means abuse.ch contributors reported the indicator; shared hosting can put innocent "
+                      "addresses on such lists. No match does not mean safe: only IOCs from about the last 6 months "
+                      "are returned._"]
+    else:
+        lines = []
+    if lines and skipped:
+        lines += ["", "Not looked up: " + "; ".join(f"{_cell(s['value'])} ({_cell(s['reason'])})" for s in skipped[:10])]
+    return lines
+
+
 def build_report_markdown(state: InvestigationState, report: dict, check: dict, confidence: float) -> str:
     findings = {f["id"]: f for f in state.get("findings", [])}
     lines = [
@@ -144,6 +177,8 @@ def build_report_markdown(state: InvestigationState, report: dict, check: dict, 
             )
         lines += ["", "_CISA KEV means CISA lists the vulnerability as exploited somewhere in the wild. "
                       "It does not show that this system was exploited or is vulnerable._"]
+
+    lines += _threat_intel_section(state, check)
 
     lines += ["", "## Unsupported claims (excluded from conclusions)"]
     if check["unsupported"]:

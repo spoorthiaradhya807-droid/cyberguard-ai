@@ -48,6 +48,11 @@ class Settings(BaseSettings):
     nvd_cache_hours: float = 24
     nvd_timeout: float = 20
 
+    # Threat intelligence: abuse.ch ThreatFox. Needs a free Auth-Key from https://auth.abuse.ch/
+    threatfox_enabled: bool = True
+    threatfox_auth_key: str = ""
+    threatfox_timeout: float = 20
+
 
 @lru_cache
 def get_settings() -> Settings:

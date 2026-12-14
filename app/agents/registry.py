@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 from app.agents.attack_mapping import make_attack_mapping_node
 from app.agents.log_investigation import make_log_investigation_node
+from app.agents.threat_intel import make_threat_intel_node
 from app.agents.triage import make_triage_node
 from app.agents.vulnerability_research import make_vulnerability_research_node
 from app.agents.verification import make_verification_node
@@ -16,7 +17,7 @@ class WorkerSpec:
     requires: tuple[str, ...] = field(default_factory=tuple)
 
 
-def default_workers(llm, attack_store_provider=None, nvd_provider=None) -> dict[str, WorkerSpec]:
+def default_workers(llm, attack_store_provider=None, nvd_provider=None, threatfox_provider=None) -> dict[str, WorkerSpec]:
     """Specialist agents available in this build. More are added in later steps."""
     return {
         "alert_triage": WorkerSpec(
@@ -37,6 +38,11 @@ def default_workers(llm, attack_store_provider=None, nvd_provider=None) -> dict[
             node=make_vulnerability_research_node(llm, nvd_provider),
             description="Looks up CVEs named in the alert, or affecting software the analyst listed, in the NVD database.",
             requires=("attack_mapping",),
+        ),
+        "threat_intel": WorkerSpec(
+            node=make_threat_intel_node(llm, threatfox_provider),
+            description="Looks up suspicious public IPs, domains and hashes in ThreatFox, after an analyst approves sending them.",
+            requires=("vulnerability_research",),
         ),
         "verification_reporting": WorkerSpec(
             node=make_verification_node(llm),

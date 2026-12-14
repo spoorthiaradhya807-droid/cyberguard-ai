@@ -2,7 +2,7 @@ from langchain_core.runnables import RunnableLambda
 
 from app.agents.schemas import (
     AgentTask, AttackMappingResult, Indicator, LogFindingItem, LogInvestigationResult, ReportDraft, SupervisorChoice,
-    SupervisorPlan, TriageResult, VulnAssessmentResult,
+    SupervisorPlan, TIAssessmentResult, TriageResult, VulnAssessmentResult,
 )
 
 SAMPLE_ALERT = (
@@ -64,7 +64,7 @@ class FakeLLM:
     """Stands in for Gemini. Returns prepared structured answers and records the calls."""
 
     def __init__(self, plan=None, triage=None, report=None, choice=None, error=None, log_result=None,
-                 mapping=None, vuln=None):
+                 mapping=None, vuln=None, ti=None):
         self.outputs = {
             SupervisorPlan: plan or default_plan(),
             TriageResult: triage or default_triage(),
@@ -73,6 +73,7 @@ class FakeLLM:
             LogInvestigationResult: log_result or default_log_result(),
             AttackMappingResult: mapping or AttackMappingResult(mappings=[]),
             VulnAssessmentResult: vuln or VulnAssessmentResult(assessments=[]),
+            TIAssessmentResult: ti or TIAssessmentResult(assessments=[]),
         }
         self.error = error
         self.calls: list[str] = []

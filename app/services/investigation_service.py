@@ -51,9 +51,14 @@ def create_investigation(
 def _result_json(values: dict) -> dict:
     keys = [
         "plan", "alert_type", "findings", "evidence", "verification", "report", "trace", "approval",
-        "log_summary", "detections", "timeline", "attack_mappings", "vulnerabilities",
+        "log_summary", "detections", "timeline", "attack_mappings", "vulnerabilities", "threat_intel", "ti_status", "ti_skipped", "ti_approval",
     ]
     return {k: values[k] for k in keys if k in values}
+
+
+def _gate_of(payload) -> str:
+    """Each pause says which gate it is (for example threat_intel_lookup); the last one is the final report."""
+    return payload.get("gate", GATE_FINAL_REPORT) if isinstance(payload, dict) else GATE_FINAL_REPORT
 
 
 def _sync_from_graph(db: Session, investigation: Investigation, workflow) -> None:
@@ -72,7 +77,7 @@ def _sync_from_graph(db: Session, investigation: Investigation, workflow) -> Non
         db.add(
             Approval(
                 investigation_id=investigation.id,
-                gate=GATE_FINAL_REPORT,
+                gate=_gate_of(interrupts[0].value),
                 payload=interrupts[0].value,
                 decision=ApprovalDecision.PENDING,
             )

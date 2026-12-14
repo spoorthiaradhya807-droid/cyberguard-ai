@@ -31,6 +31,11 @@ class InvestigationState(TypedDict, total=False):
     timeline: list[dict]
     attack_mappings: list[dict]
     vulnerabilities: list[dict]
+    indicators: list[dict]  # suspicious/affected values proposed by triage: {type, value, role, confidence}
+    threat_intel: list[dict]
+    ti_status: str  # "done" | "declined" | "error"
+    ti_skipped: list[dict]
+    ti_approval: dict
 
 
 def utc_iso() -> str:

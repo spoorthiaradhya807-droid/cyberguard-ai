@@ -39,7 +39,7 @@ def test_investigation_runs_and_waits_for_approval(client):
             order.append(entry["agent"])
     assert order == [
         "supervisor", "alert_triage", "supervisor", "log_investigation", "supervisor",
-        "attack_mapping", "supervisor", "vulnerability_research", "supervisor", "verification_reporting", "supervisor",
+        "attack_mapping", "supervisor", "vulnerability_research", "supervisor", "threat_intel", "supervisor", "verification_reporting", "supervisor",
     ]
 
 

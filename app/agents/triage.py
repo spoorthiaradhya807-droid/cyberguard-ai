@@ -71,11 +71,14 @@ def make_triage_node(llm):
         )
 
         seen: set[tuple[str, str]] = set()
+        indicators: list[dict] = []
         for indicator in result.indicators[:MAX_INDICATORS]:
             key = (indicator.type, normalize_text(indicator.value))
             if not indicator.value.strip() or key in seen:
                 continue
             seen.add(key)
+            indicators.append({"type": indicator.type, "value": indicator.value.strip(), "role": indicator.role,
+                               "confidence": min(clamp(indicator.confidence), MODEL_CONFIDENCE_CAP)})
             label = "Affected" if indicator.role == "affected_asset" else "Suspicious"
             add(
                 f"{label} {indicator.type}: {indicator.value} - {indicator.reason}",
@@ -85,6 +88,7 @@ def make_triage_node(llm):
 
         return {
             "findings": findings,
+            "indicators": indicators,
             "alert_type": result.alert_type,
             "severity": result.severity,
             "completed_agents": ["alert_triage"],

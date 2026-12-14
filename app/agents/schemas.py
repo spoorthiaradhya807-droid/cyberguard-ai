@@ -86,3 +86,16 @@ class VulnAssessmentItem(BaseModel):
 
 class VulnAssessmentResult(BaseModel):
     assessments: list[VulnAssessmentItem]
+
+
+class TIAssessmentItem(BaseModel):
+    value: str = Field(description="The indicator value from the list, copied exactly")
+    relation: Literal["consistent", "inconsistent", "unclear"] = Field(
+        description="Whether the ThreatFox match fits the behaviour described in the findings"
+    )
+    rationale: str = Field(description="One sentence that points to words in the match or the findings")
+    confidence: float = Field(description="0.0 to 1.0")
+
+
+class TIAssessmentResult(BaseModel):
+    assessments: list[TIAssessmentItem]
