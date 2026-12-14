@@ -3,7 +3,7 @@
 Multi-Agent Cybersecurity Investigation and Threat Analysis System
 (LangGraph supervisor + 7 cooperating agents, human-in-the-loop approval).
 
-Status: Step 9 - threat-intelligence agent with its own approval gate (7 of 7 agents).
+Status: Step 10 - supervisor chooses between eligible agents, guarded by code rules (7 of 7 agents).
 
 ## Setup (Windows PowerShell)
 ```

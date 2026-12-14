@@ -60,9 +60,10 @@ def test_garbage_resume_value_fails_closed():
     assert graph.get_state(config).values["status"] == "rejected"
 
 
-def test_llm_called_exactly_three_times():
+def test_llm_calls_are_exactly_the_expected_ones():
+    # The supervisor asks the model once, when two agents (vulnerability_research, threat_intel) are eligible.
     _, _, llm = run_to_approval()
-    assert llm.calls == ["SupervisorPlan", "TriageResult", "ReportDraft"]
+    assert llm.calls == ["SupervisorPlan", "TriageResult", "SupervisorChoice", "ReportDraft"]
 
 
 def test_verification_checks_evidence_ids_and_quotes():

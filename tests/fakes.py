@@ -69,7 +69,7 @@ class FakeLLM:
             SupervisorPlan: plan or default_plan(),
             TriageResult: triage or default_triage(),
             ReportDraft: report or default_report(),
-            SupervisorChoice: choice,
+            SupervisorChoice: choice or SupervisorChoice(next_agent="vulnerability_research", reason="default"),
             LogInvestigationResult: log_result or default_log_result(),
             AttackMappingResult: mapping or AttackMappingResult(mappings=[]),
             VulnAssessmentResult: vuln or VulnAssessmentResult(assessments=[]),

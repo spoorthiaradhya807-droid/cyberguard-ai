@@ -12,7 +12,8 @@ Only use agent names from the provided list."""
 CHOICE_SYSTEM = """You are the Supervisor of a security investigation team.
 Choose which ONE specialist agent should work next. You must answer with exactly one
 name from the allowed list. Prefer the agent whose work is most needed given what is
-already known."""
+already known. The order of these agents does not change the final result, so pick the one
+whose input the other would not need first. Python rules check your choice afterwards."""
 
 
 def eligible_workers(completed: set[str], workers: dict[str, WorkerSpec]) -> list[str]:
@@ -76,6 +77,7 @@ def make_supervisor_node(llm, workers: dict[str, WorkerSpec], max_steps: int):
                 reason = "Verification complete - requesting human approval."
             entries.append(trace_entry("supervisor", reason))
         else:
+            note = ""
             if len(candidates) == 1:
                 next_agent = candidates[0]
             else:
@@ -83,15 +85,23 @@ def make_supervisor_node(llm, workers: dict[str, WorkerSpec], max_steps: int):
                     [
                         SystemMessage(CHOICE_SYSTEM),
                         HumanMessage(
-                            f"Allowed agents: {', '.join(candidates)}\n"
+                            "Allowed agents:\n"
+                            + "\n".join(f"- {n}: {workers[n].description}" for n in candidates) + "\n"
                             f"Already completed: {', '.join(sorted(completed)) or 'none'}\n"
                             f"Findings so far: {len(state.get('findings', []))}\n"
                             f"Plan objective: {plan.get('objective', '')}"
                         ),
                     ]
                 )
-                next_agent = choice.next_agent if choice.next_agent in candidates else candidates[0]
-            entries.append(trace_entry("supervisor", f"Next agent: {next_agent}"))
+                if choice.next_agent in candidates:
+                    next_agent = choice.next_agent
+                    if choice.reason.strip():
+                        note = f" - {choice.reason.strip()[:160]}"
+                else:  # a name that is not allowed right now is never obeyed
+                    next_agent = candidates[0]
+                    note = (f" (the model suggested '{choice.next_agent[:40]}', which is not allowed now; "
+                            "using the first allowed agent)")
+            entries.append(trace_entry("supervisor", f"Next agent: {next_agent}{note}"))
 
         update["next_agent"] = next_agent
         update["trace"] = entries

@@ -110,9 +110,11 @@ def _threat_intel_section(state: InvestigationState, check: dict) -> list[str]:
             else:
                 result, confidence, judge = ("lookup failed" if e["status"] == "error" else "not looked up"), "-", "-"
             lines.append(f"| {_cell(e['value'])} | {e['type']} | {_cell(result)} | {confidence} | {_cell(judge)} |")
-        lines += ["", "_A match means abuse.ch contributors reported the indicator; shared hosting can put innocent "
-                      "addresses on such lists. No match does not mean safe: only IOCs from about the last 6 months "
-                      "are returned._"]
+        note = "A match means abuse.ch contributors reported the indicator."
+        if any(e["type"] in ("ip", "domain") for e in entries):
+            note += " Shared hosting can put innocent addresses and domains on such lists."
+        note += " No match does not mean safe: only IOCs from about the last 6 months are returned."
+        lines += ["", f"_{note}_"]
     else:
         lines = []
     if lines and skipped:

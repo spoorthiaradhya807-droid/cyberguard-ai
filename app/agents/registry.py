@@ -42,7 +42,7 @@ def default_workers(llm, attack_store_provider=None, nvd_provider=None, threatfo
         "threat_intel": WorkerSpec(
             node=make_threat_intel_node(llm, threatfox_provider),
             description="Looks up suspicious public IPs, domains and hashes in ThreatFox, after an analyst approves sending them.",
-            requires=("vulnerability_research",),
+            requires=("attack_mapping",),
         ),
         "verification_reporting": WorkerSpec(
             node=make_verification_node(llm),
