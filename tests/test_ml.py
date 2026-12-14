@@ -86,3 +86,32 @@ def test_per_category_recall():
     cats = np.array(["Normal", "Normal", "DoS", "DoS"])
     out = per_category_recall(cats, np.array([0, 1, 1, 1]))
     assert out["DoS"]["flagged_share"] == 1.0 and out["Normal (false alarm rate)"]["flagged_share"] == 0.5
+
+
+def test_choose_threshold_respects_false_positive_limit():
+    from app.ml.baseline import choose_threshold
+    rng = np.random.default_rng(0)
+    y = np.r_[np.zeros(1000), np.ones(1000)].astype(int)
+    score = np.r_[rng.beta(2, 5, 1000), rng.beta(5, 2, 1000)]
+    t = choose_threshold(y, score, max_fpr=0.10)
+    fpr = float(((score >= t) & (y == 0)).sum() / (y == 0).sum())
+    assert fpr <= 0.10 and fpr > 0.05  # close to the limit, not wastefully far below it
+    assert ((score >= t) & (y == 1)).sum() > 0
+
+
+def test_stratified_split_is_deterministic_and_keeps_label_share():
+    from app.ml.dataset import stratified_split
+    labels = np.r_[np.zeros(700), np.ones(300)].astype(int)
+    a1, h1 = stratified_split(labels, 0.2, 7)
+    a2, h2 = stratified_split(labels, 0.2, 7)
+    assert np.array_equal(h1, h2) and len(set(a1) & set(h1)) == 0 and len(a1) + len(h1) == 1000
+    assert labels[h1].mean() == pytest.approx(0.3, abs=0.01)
+
+
+def test_threshold_survives_save_and_load(tmp_path):
+    train = validate(fake_frame(300, 1), "t")
+    pre = Preprocessor().fit(train)
+    model = LogisticBaseline(epochs=30).fit(pre.transform(train), train["label"].to_numpy())
+    model.threshold = 0.8123
+    save_model(tmp_path / "m.npz", pre, model)
+    assert load_model(tmp_path / "m.npz")[1].threshold == pytest.approx(0.8123)

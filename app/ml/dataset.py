@@ -1,6 +1,7 @@
 """Load and validate the UNSW-NB15 training/testing CSV files (official partition)."""
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 
 TRAIN_FILE = "UNSW_NB15_training-set.csv"
@@ -51,3 +52,17 @@ def describe(df: pd.DataFrame) -> dict:
     if "attack_cat" in df.columns:
         out["categories"] = {k: int(v) for k, v in df["attack_cat"].value_counts().items()}
     return out
+
+
+def stratified_split(labels: np.ndarray, holdout: float = 0.2, seed: int = 42) -> tuple[np.ndarray, np.ndarray]:
+    """Row positions for (fit, holdout). Each label keeps its share. Same seed, same split."""
+    rng = np.random.default_rng(seed)
+    labels = np.asarray(labels)
+    fit_idx, hold_idx = [], []
+    for value in np.unique(labels):
+        rows = np.flatnonzero(labels == value)
+        rng.shuffle(rows)
+        cut = int(round(len(rows) * holdout))
+        hold_idx.append(rows[:cut])
+        fit_idx.append(rows[cut:])
+    return np.sort(np.concatenate(fit_idx)), np.sort(np.concatenate(hold_idx))

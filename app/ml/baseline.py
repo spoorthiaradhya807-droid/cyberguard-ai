@@ -18,6 +18,7 @@ def _sigmoid(z: np.ndarray) -> np.ndarray:
 class LogisticBaseline:
     def __init__(self, l2: float = 1e-3, lr: float = 0.05, epochs: int = 300) -> None:
         self.l2, self.lr, self.epochs = l2, lr, epochs
+        self.threshold: float = 0.5
         self.w: np.ndarray = np.zeros(0)
         self.b: float = 0.0
         self.history: list[float] = []
@@ -49,8 +50,22 @@ class LogisticBaseline:
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         return _sigmoid(X @ self.w + self.b)
 
-    def predict(self, X: np.ndarray, threshold: float = 0.5) -> np.ndarray:
-        return (self.predict_proba(X) >= threshold).astype(int)
+    def predict(self, X: np.ndarray, threshold: float | None = None) -> np.ndarray:
+        cut = self.threshold if threshold is None else threshold
+        return (self.predict_proba(X) >= cut).astype(int)
+
+
+def choose_threshold(y: np.ndarray, score: np.ndarray, max_fpr: float = 0.10) -> float:
+    """Lowest cut-off that keeps the false-positive rate at or below max_fpr on THIS data.
+
+    Use held-out training data here, never the test file. A lower cut-off catches more attacks,
+    so the lowest cut-off that still meets the false-alarm limit gives the highest recall.
+    """
+    negatives = np.asarray(score)[np.asarray(y).astype(int) == 0]
+    if len(negatives) == 0:
+        return 0.5
+    quantile = float(np.quantile(negatives, 1.0 - max_fpr))
+    return float(np.nextafter(quantile, np.inf))  # predict attack only when score >= threshold
 
 
 def roc_auc(y: np.ndarray, score: np.ndarray) -> float:
@@ -109,7 +124,10 @@ def per_category_recall(categories: np.ndarray, pred: np.ndarray) -> dict:
 
 def save_model(path: str | Path, pre: Preprocessor, model: LogisticBaseline) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    np.savez(path, w=model.w, b=np.array([model.b]), preprocessor=np.array(pre.dumps()))
+    np.savez(
+        path, w=model.w, b=np.array([model.b]), threshold=np.array([model.threshold]),
+        preprocessor=np.array(pre.dumps()),
+    )
 
 
 def load_model(path: str | Path) -> tuple[Preprocessor, LogisticBaseline]:
@@ -117,4 +135,6 @@ def load_model(path: str | Path) -> tuple[Preprocessor, LogisticBaseline]:
     pre = Preprocessor.from_dict(json.loads(str(data["preprocessor"])))
     model = LogisticBaseline()
     model.w, model.b = data["w"], float(data["b"][0])
+    if "threshold" in data.files:  # models saved before Step 6b have no threshold: keep 0.5
+        model.threshold = float(data["threshold"][0])
     return pre, model
