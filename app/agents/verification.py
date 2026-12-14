@@ -114,6 +114,18 @@ def build_report_markdown(state: InvestigationState, report: dict, check: dict, 
     if not check["supported"]:
         lines.append("| - | - | No finding could be verified | - | - |")
 
+    mappings = [m for m in state.get("attack_mappings", []) if m.get("mapping_finding_id") in check["supported"]]
+    if mappings:
+        lines += [
+            "", "## MITRE ATT&CK mapping (suggested - analyst to review)",
+            "| Technique | Tactic | Source finding | Why |", "|---|---|---|---|",
+        ]
+        for m in mappings:
+            lines.append(
+                f"| {m['technique_id']} {_cell(m['name'])} | {_cell(', '.join(m['tactics']))} | "
+                f"{m['finding_id']} | {_cell(m['rationale'])} |"
+            )
+
     lines += ["", "## Unsupported claims (excluded from conclusions)"]
     if check["unsupported"]:
         for item in check["unsupported"]:

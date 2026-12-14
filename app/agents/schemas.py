@@ -64,3 +64,14 @@ class LogFindingItem(BaseModel):
 class LogInvestigationResult(BaseModel):
     assessment: str = Field(description="Two or three sentences on what the detections show together")
     findings: list[LogFindingItem]
+
+
+class AttackMappingItem(BaseModel):
+    finding_id: str = Field(description="The finding ID, such as F4")
+    technique_id: str = Field(description="One technique ID from that finding's candidate list")
+    rationale: str = Field(description="One sentence tying the finding's own words to the technique")
+    confidence: float = Field(description="0.0 to 1.0")
+
+
+class AttackMappingResult(BaseModel):
+    mappings: list[AttackMappingItem]

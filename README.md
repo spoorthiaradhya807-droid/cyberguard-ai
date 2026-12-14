@@ -3,7 +3,7 @@
 Multi-Agent Cybersecurity Investigation and Threat Analysis System
 (LangGraph supervisor + 7 cooperating agents, human-in-the-loop approval).
 
-Status: Step 5 - log upload, parsers, detection rules, Log Investigation agent (4 of 7 agents).
+Status: Step 7 - ATT&CK knowledge base (ChromaDB) and mapping agent (5 of 7 agents).
 
 ## Setup (Windows PowerShell)
 ```

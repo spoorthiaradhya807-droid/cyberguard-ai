@@ -3,6 +3,7 @@ import os
 # Set BEFORE the app is imported: a real-looking secret for tokens, and a database
 # address that cannot connect, so tests never touch your real Neon database.
 os.environ["JWT_SECRET_KEY"] = "test-secret-" + "x" * 40
+os.environ["ATTACK_INDEX_DIR"] = "data/processed/__no_attack_index_for_tests__"
 os.environ["DATABASE_URL"] = "postgresql+psycopg://x:x@127.0.0.1:1/x"
 
 import pytest  # noqa: E402

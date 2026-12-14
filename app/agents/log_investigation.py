@@ -45,9 +45,11 @@ def make_log_investigation_node(llm):
         findings: list[dict] = []
         evidence_of = {d["id"]: d["evidence_id"] for d in detections}
 
-        def add(claim: str, evidence_ids: list[str], quote: str | None, confidence: float) -> None:
+        def add(claim: str, evidence_ids: list[str], quote: str | None, confidence: float,
+                rule: str | None = None) -> None:
             findings.append(
                 {
+                    "rule": rule,
                     "id": f"F{len(state.get('findings', [])) + len(findings) + 1}",
                     "agent": "log_investigation",
                     "claim": claim,
@@ -59,7 +61,7 @@ def make_log_investigation_node(llm):
 
         # 1) One finding per detection, created by code.
         for d in detections:
-            add(f"[{d['id']}] {d['title']}. {d['description']}", [d["evidence_id"]], None, RULE_CONFIDENCE)
+            add(f"[{d['id']}] {d['title']}. {d['description']}", [d["evidence_id"]], None, RULE_CONFIDENCE, d["rule"])
 
         # 2) The model correlates them. It can only cite detections that exist.
         blocks = "\n\n".join(

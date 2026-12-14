@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 5_000_000
     max_log_events: int = 50_000
 
+    # MITRE ATT&CK knowledge base (built by scripts/build_attack_index.py)
+    attack_json_path: str = "data/raw/mitre/enterprise-attack.json"
+    attack_index_dir: str = "data/processed/attack_index"
+
 
 @lru_cache
 def get_settings() -> Settings:

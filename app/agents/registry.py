@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from app.agents.attack_mapping import make_attack_mapping_node
 from app.agents.log_investigation import make_log_investigation_node
 from app.agents.triage import make_triage_node
 from app.agents.verification import make_verification_node
@@ -14,7 +15,7 @@ class WorkerSpec:
     requires: tuple[str, ...] = field(default_factory=tuple)
 
 
-def default_workers(llm) -> dict[str, WorkerSpec]:
+def default_workers(llm, attack_store_provider=None) -> dict[str, WorkerSpec]:
     """Specialist agents available in this build. More are added in later steps."""
     return {
         "alert_triage": WorkerSpec(
@@ -25,6 +26,11 @@ def default_workers(llm) -> dict[str, WorkerSpec]:
             node=make_log_investigation_node(llm),
             description="Explains and prioritises the detections found in an uploaded log file, builds the timeline.",
             requires=("alert_triage",),
+        ),
+        "attack_mapping": WorkerSpec(
+            node=make_attack_mapping_node(llm, attack_store_provider),
+            description="Maps findings to MITRE ATT&CK techniques using retrieved candidates from the real ATT&CK data.",
+            requires=("log_investigation",),
         ),
         "verification_reporting": WorkerSpec(
             node=make_verification_node(llm),
