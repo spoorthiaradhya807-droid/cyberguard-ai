@@ -17,6 +17,10 @@ Rules:
   Never use a technique that is not in its list, even if you know one that fits better.
 - Prefer the more specific sub-technique only when the finding supports it. If the finding is
   too vague for any candidate, return no mapping for it. Returning nothing is correct then.
+- Map what the finding OBSERVED, not what it might be. A port number alone does not show a specific
+  tool, so do not choose a tool-based technique (for example Remote Access Tools) from a port; choose
+  the technique that describes the behaviour (for example use of a non-standard port).
+- Do not return both a technique and one of its sub-techniques for the same finding; return the sub-technique.
 - The rationale is one sentence that points to words in the finding. Do not add new facts.
 - At most 3 mappings per finding."""
 
@@ -24,10 +28,10 @@ Rules:
 RULE_QUERY_HINTS = {
     "brute_force": "brute force password guessing repeated failed logon attempts",
     "password_spray": "password spraying many accounts brute force",
-    "success_after_failures": "valid accounts brute force successful logon credential",
-    "office_spawns_shell": "user execution malicious file office document spawns command interpreter",
+    "success_after_failures": "valid accounts local accounts domain accounts successful logon brute force credential",
+    "office_spawns_shell": "user execution malicious file adversary relies on user opening a malicious file command and scripting interpreter",
     "encoded_powershell": "PowerShell obfuscated encoded command hidden window",
-    "unusual_outbound": "non-standard port command and control application layer protocol",
+    "unusual_outbound": "non-standard port outbound connection command and control",
     "log_cleared": "clear windows event logs indicator removal",
     "account_created": "create account local account persistence",
     "group_membership_change": "account manipulation additional local or domain groups",
@@ -97,9 +101,15 @@ def make_attack_mapping_node(llm, store_provider=None):
         next_number = _next_evidence_number(state.get("evidence", []))
         next_finding = len(findings) + 1
 
+        # A parent technique next to one of its sub-techniques for the same finding is redundant.
+        chosen = {(m.finding_id.strip(), m.technique_id.strip().upper()) for m in result.mappings}
+        redundant = {(f, t) for (f, t) in chosen if "." not in t and any(f2 == f and t2.startswith(t + ".") for f2, t2 in chosen)}
+
         for item in result.mappings:
             fid, tid = item.finding_id.strip(), item.technique_id.strip().upper()
             allowed = {c["id"].upper(): c for c in candidates.get(fid, [])}
+            if (fid, tid) in redundant:
+                continue  # not an error: the more specific sub-technique is kept
             if fid not in source_by_id or tid not in allowed or (fid, tid) in seen \
                     or per_finding.get(fid, 0) >= MAX_PER_FINDING or not item.rationale.strip():
                 dropped += 1

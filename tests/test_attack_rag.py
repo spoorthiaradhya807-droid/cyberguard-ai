@@ -144,3 +144,14 @@ def test_mapping_agent_skips_without_index():
     assert not values.get("attack_mappings")
     assert any("not built" in t["summary"] for t in values["trace"] if t["agent"] == "attack_mapping")
     assert "## MITRE ATT&CK mapping" not in values["report_markdown"]
+
+
+def test_parent_technique_is_dropped_when_its_sub_technique_is_chosen(store):
+    probe = run_graph(FakeLLM(), store)
+    brute = next(f for f in probe["findings"] if f.get("rule") == "brute_force")
+    mapping = AttackMappingResult(mappings=[
+        AttackMappingItem(finding_id=brute["id"], technique_id="T1110", rationale="repeated failed logons", confidence=0.8),
+        AttackMappingItem(finding_id=brute["id"], technique_id="T1110.001", rationale="guessing passwords", confidence=0.7),
+    ])
+    values = run_graph(FakeLLM(mapping=mapping), store)
+    assert [m["technique_id"] for m in values["attack_mappings"]] == ["T1110.001"]
