@@ -18,8 +18,12 @@ Rules:
   exactly from the evidence text.
 - Use measured wording ("indicates", "is consistent with"). Do not state that a system is
   compromised unless the detections themselves show it.
+- Time order is not cause. Do not say which process or program caused an event unless a detection
+  states it (for example, do not say a process 'initiated' a network connection if the log only
+  names the host). Say 'afterwards' for order only.
 - Do not repeat each detection as its own finding; the system already records those."""
 
+MODEL_CONFIDENCE_CAP = 0.9  # a model never gets to claim near-certainty
 RULE_CONFIDENCE = 0.8  # heuristic: a rule matched parsed log lines. Not a calibrated probability.
 
 
@@ -80,7 +84,7 @@ def make_log_investigation_node(llm):
             if not ids or not item.claim.strip():
                 dropped += 1
                 continue
-            add(item.claim.strip(), ids, item.quote, item.confidence)
+            add(item.claim.strip(), ids, item.quote, min(item.confidence, MODEL_CONFIDENCE_CAP))
 
         # Deterministic severity floor: the model can raise severity, never lower it below the rules.
         floor = max_severity(*(d["severity"] for d in detections))

@@ -86,3 +86,31 @@ def test_cannot_use_someone_elses_upload(client, tmp_path, monkeypatch):
     res = client.post("/investigations", json={"title": "x", "alert_text": SAMPLE_ALERT,
                                               "upload_id": upload_id}, headers=other)
     assert res.status_code == 404
+
+
+def test_model_confidence_is_capped_and_short_quotes_do_not_count():
+    from app.agents.schemas import Indicator
+    triage = default_triage().model_copy(update={"indicators": [
+        Indicator(type="process", value="Word", reason="office app", confidence=0.99)]})
+    values = run_with_logs(FakeLLM(triage=triage))
+    assert max(f["confidence"] for f in values["findings"]) <= 0.9
+    # a one-word quote matches almost anything, so it must not count as proof
+    bad = {u["id"]: u["reason"] for u in values["verification"]["unsupported"]}
+    assert any("too short" in reason for reason in bad.values())
+
+
+def test_triage_prompt_includes_log_detections():
+    llm = FakeLLM()
+    seen = []
+    original = llm.with_structured_output
+
+    def spy(schema, **kw):
+        runnable = original(schema, **kw)
+        if schema is TriageResult:
+            from langchain_core.runnables import RunnableLambda
+            return RunnableLambda(lambda msgs: (seen.append(msgs[1].content), runnable.invoke(msgs))[1])
+        return runnable
+
+    llm.with_structured_output = spy
+    run_with_logs(llm)
+    assert "<log_detections>" in seen[0] and "winword.exe launched powershell.exe" in seen[0]

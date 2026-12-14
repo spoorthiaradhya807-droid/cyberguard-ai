@@ -12,9 +12,14 @@ Rules:
 - Use only facts stated in the verified findings. Do not add new facts, indicators or causes.
 - After every factual statement, cite the finding ID in square brackets, e.g. [F2].
 - Recommended actions are RECOMMENDATIONS for a human analyst. Nothing is executed automatically.
+- Time order is not cause. Do not say that one process or system caused or 'initiated' something
+  unless a verified finding says so; use 'afterwards' for order only.
 - Use measured wording such as "indicates" or "is consistent with". Do not write that a system
   "is compromised" or that something is "confirmed" unless a verified finding says exactly that.
 - In "limitations", state honestly what was not checked or cannot be concluded."""
+
+
+MIN_QUOTE_CHARS = 6  # shorter quotes (e.g. 'Word') match almost anything, so they prove nothing
 
 
 # ---------- deterministic checks (no LLM involved) ----------
@@ -36,6 +41,9 @@ def check_findings(findings: list[dict], evidence: list[dict]) -> dict:
                 reason = f"cites evidence that does not exist: {', '.join(missing)}"
         if reason is None and finding.get("quote"):
             quote = normalize_text(finding["quote"])
+            if len(quote) < MIN_QUOTE_CHARS:
+                reason = "quoted value is too short to count as proof"
+        if reason is None and finding.get("quote"):
             found = any(
                 quote in normalize_text(evidence_by_id[e]["content"]) for e in cited
             )
