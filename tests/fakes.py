@@ -1,7 +1,8 @@
 from langchain_core.runnables import RunnableLambda
 
 from app.agents.schemas import (
-    AgentTask, Indicator, ReportDraft, SupervisorChoice, SupervisorPlan, TriageResult,
+    AgentTask, Indicator, LogFindingItem, LogInvestigationResult, ReportDraft, SupervisorChoice,
+    SupervisorPlan, TriageResult,
 )
 
 SAMPLE_ALERT = (
@@ -44,15 +45,31 @@ def default_report():
     )
 
 
+def default_log_result():
+    return LogInvestigationResult(
+        assessment="Failed logons, then a success, then Office launching PowerShell.",
+        findings=[
+            LogFindingItem(
+                claim="The successful logon followed the failed attempts from the same address, "
+                "and an Office process later started PowerShell.",
+                detection_ids=["D1", "D2"], quote="203.0.113.45", confidence=0.8,
+            ),
+            # Invalid on purpose: D99 does not exist, so code must drop it.
+            LogFindingItem(claim="Made-up claim", detection_ids=["D99"], confidence=0.9),
+        ],
+    )
+
+
 class FakeLLM:
     """Stands in for Gemini. Returns prepared structured answers and records the calls."""
 
-    def __init__(self, plan=None, triage=None, report=None, choice=None, error=None):
+    def __init__(self, plan=None, triage=None, report=None, choice=None, error=None, log_result=None):
         self.outputs = {
             SupervisorPlan: plan or default_plan(),
             TriageResult: triage or default_triage(),
             ReportDraft: report or default_report(),
             SupervisorChoice: choice,
+            LogInvestigationResult: log_result or default_log_result(),
         }
         self.error = error
         self.calls: list[str] = []

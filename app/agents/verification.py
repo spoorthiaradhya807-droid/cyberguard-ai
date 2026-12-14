@@ -12,6 +12,8 @@ Rules:
 - Use only facts stated in the verified findings. Do not add new facts, indicators or causes.
 - After every factual statement, cite the finding ID in square brackets, e.g. [F2].
 - Recommended actions are RECOMMENDATIONS for a human analyst. Nothing is executed automatically.
+- Use measured wording such as "indicates" or "is consistent with". Do not write that a system
+  "is compromised" or that something is "confirmed" unless a verified finding says exactly that.
 - In "limitations", state honestly what was not checked or cannot be concluded."""
 
 
@@ -128,6 +130,8 @@ def build_report_markdown(state: InvestigationState, report: dict, check: dict, 
         f"- Supported: {len(check['supported'])}",
         f"- Unsupported: {len(check['unsupported'])}",
         f"- Supported ratio: {check['supported_ratio']:.2f}",
+        "- Note: 'supported' means the cited evidence exists and contains any quoted value. "
+        "It does not prove the claim is true, and the confidence figure is a heuristic, not a probability.",
     ]
     for issue in check.get("report_issues", []):
         lines.append(f"- Report issue: {issue}")

@@ -13,6 +13,9 @@ Rules:
   Do not invent, correct or complete values. If you are unsure, leave the indicator out.
 - Severity guide: informational (benign), low (policy issue), medium (suspicious, needs review),
   high (likely malicious activity), critical (confirmed compromise or active attacker).
+- Mark each indicator with a role. Attacker-side items (attacker IP, malicious process or command)
+  are "suspicious". The targeted host or user account is an "affected_asset", NOT a suspicious
+  indicator: a victim is not malicious.
 - Be honest about uncertainty: use a lower confidence when evidence is thin."""
 
 MAX_INDICATORS = 25
@@ -61,8 +64,9 @@ def make_triage_node(llm):
             if not indicator.value.strip() or key in seen:
                 continue
             seen.add(key)
+            label = "Affected" if indicator.role == "affected_asset" else "Suspicious"
             add(
-                f"Suspicious {indicator.type}: {indicator.value} - {indicator.reason}",
+                f"{label} {indicator.type}: {indicator.value} - {indicator.reason}",
                 indicator.confidence,
                 indicator.value,
             )

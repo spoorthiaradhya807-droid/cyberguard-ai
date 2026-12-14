@@ -32,6 +32,11 @@ class Settings(BaseSettings):
     max_agent_steps: int = 12
     max_alert_chars: int = 20000
 
+    # Log uploads
+    upload_dir: str = "data/uploads"
+    max_upload_bytes: int = 5_000_000
+    max_log_events: int = 50_000
+
 
 @lru_cache
 def get_settings() -> Settings:

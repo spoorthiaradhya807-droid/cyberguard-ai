@@ -25,6 +25,10 @@ class InvestigationState(TypedDict, total=False):
     report_markdown: str
     approval: dict
     status: str
+    # Produced by code from an uploaded log file (not by the LLM).
+    log_summary: dict
+    detections: list[dict]
+    timeline: list[dict]
 
 
 def utc_iso() -> str:
@@ -35,9 +39,10 @@ def trace_entry(agent: str, summary: str) -> dict:
     return {"agent": agent, "summary": summary, "at": utc_iso()}
 
 
-def initial_state(investigation_id: str, title: str, alert_text: str) -> dict:
-    """Start state. Evidence E1 (the alert itself) is created by code, never by the LLM."""
-    return {
+def initial_state(investigation_id: str, title: str, alert_text: str, log_analysis: dict | None = None) -> dict:
+    """Start state. Evidence is created by code, never by the LLM: E1 is the alert text,
+    E2 and later (if a log file was uploaded) are the parser summary and detections."""
+    state = {
         "investigation_id": investigation_id,
         "title": title,
         "alert_text": alert_text,
@@ -55,6 +60,12 @@ def initial_state(investigation_id: str, title: str, alert_text: str) -> dict:
         "step_count": 0,
         "status": "running",
     }
+    if log_analysis:
+        state["evidence"] = state["evidence"] + log_analysis["evidence"]
+        state["log_summary"] = log_analysis["summary"]
+        state["detections"] = log_analysis["detections"]
+        state["timeline"] = log_analysis["timeline"]
+    return state
 
 
 def normalize_text(text: str) -> str:

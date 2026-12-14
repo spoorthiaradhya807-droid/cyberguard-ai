@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 class InvestigationCreate(BaseModel):
     title: str = Field(min_length=1, max_length=255)
     alert_text: str = Field(min_length=10, max_length=20000)
+    upload_id: str | None = Field(default=None, max_length=32, description="ID from POST /uploads")
 
 
 class ApprovalOut(BaseModel):
@@ -34,6 +35,7 @@ class InvestigationSummary(BaseModel):
 
 
 class InvestigationDetail(InvestigationSummary):
+    upload_id: str | None = None
     request_text: str
     result: dict | None = None
     report_markdown: str | None = None

@@ -1,11 +1,12 @@
 from fastapi import FastAPI
 
-from app.api import auth, investigations
+from app.api import auth, investigations, uploads
 from app.config import get_settings
 
 settings = get_settings()
-app = FastAPI(title=settings.app_name, version="0.4.0")
+app = FastAPI(title=settings.app_name, version="0.5.0")
 app.include_router(auth.router)
+app.include_router(uploads.router)
 app.include_router(investigations.router)
 
 

@@ -26,6 +26,11 @@ class SupervisorChoice(BaseModel):
 
 class Indicator(BaseModel):
     type: IndicatorType
+    role: Literal["suspicious", "affected_asset"] = Field(
+        default="suspicious",
+        description="suspicious = attacker-side or malicious (attacker IP, malicious process, command). "
+        "affected_asset = the victim host or user account that was targeted",
+    )
     value: str = Field(description="Copied EXACTLY as written in the alert text")
     reason: str
     confidence: float = Field(description="0.0 to 1.0")
@@ -45,3 +50,17 @@ class ReportDraft(BaseModel):
     analysis: str
     recommended_actions: list[str]
     limitations: str
+
+
+class LogFindingItem(BaseModel):
+    claim: str = Field(description="One factual statement supported by the detections")
+    detection_ids: list[str] = Field(description="Detection IDs such as D1 that support the claim")
+    quote: str | None = Field(
+        default=None, description="Optional value copied EXACTLY from the detection evidence text"
+    )
+    confidence: float = Field(description="0.0 to 1.0")
+
+
+class LogInvestigationResult(BaseModel):
+    assessment: str = Field(description="Two or three sentences on what the detections show together")
+    findings: list[LogFindingItem]

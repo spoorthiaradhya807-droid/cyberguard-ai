@@ -5,8 +5,14 @@ from langgraph.types import Command
 from sqlalchemy import select
 from sqlalchemy.orm import Session, sessionmaker
 
+from pathlib import Path
+
 from app.agents.state import initial_state
-from app.db.models import Approval, ApprovalDecision, Investigation, InvestigationStatus, User
+from app.config import get_settings
+from app.db.models import (
+    Approval, ApprovalDecision, Investigation, InvestigationStatus, UploadedFile, User,
+)
+from app.tools.log_analysis import analyze_log_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -22,9 +28,17 @@ def _config(investigation_id: str) -> dict:
     return {"configurable": {"thread_id": investigation_id}, "recursion_limit": RUN_CONFIG_LIMIT}
 
 
-def create_investigation(db: Session, user: User, title: str, alert_text: str) -> Investigation:
+def get_owned_upload(db: Session, user: User, upload_id: str) -> UploadedFile | None:
+    upload = db.get(UploadedFile, upload_id)
+    return upload if upload is not None and upload.user_id == user.id else None
+
+
+def create_investigation(
+    db: Session, user: User, title: str, alert_text: str, upload_id: str | None = None
+) -> Investigation:
     investigation = Investigation(
         user_id=user.id,
+        upload_id=upload_id,
         title=title.strip(),
         request_text=alert_text,
         status=InvestigationStatus.RUNNING,
@@ -35,7 +49,10 @@ def create_investigation(db: Session, user: User, title: str, alert_text: str) -
 
 
 def _result_json(values: dict) -> dict:
-    keys = ["plan", "alert_type", "findings", "evidence", "verification", "report", "trace", "approval"]
+    keys = [
+        "plan", "alert_type", "findings", "evidence", "verification", "report", "trace", "approval",
+        "log_summary", "detections", "timeline",
+    ]
     return {k: values[k] for k in keys if k in values}
 
 
@@ -82,7 +99,19 @@ def run_investigation(investigation_id: str, workflow, session_factory: sessionm
         if investigation is None:
             return
         try:
-            state = initial_state(investigation.id, investigation.title, investigation.request_text)
+            log_analysis = None
+            if investigation.upload_id:
+                upload = db.get(UploadedFile, investigation.upload_id)
+                if upload is None or not Path(upload.stored_path).is_file():
+                    raise FileNotFoundError("The uploaded log file is no longer available.")
+                log_analysis = analyze_log_bytes(
+                    Path(upload.stored_path).read_bytes(),
+                    upload.original_name,
+                    get_settings().max_log_events,
+                )
+            state = initial_state(
+                investigation.id, investigation.title, investigation.request_text, log_analysis
+            )
             workflow.invoke(state, _config(investigation.id))
             _sync_from_graph(db, investigation, workflow)
         except Exception as exc:  # noqa: BLE001 - any failure must be recorded, not lost

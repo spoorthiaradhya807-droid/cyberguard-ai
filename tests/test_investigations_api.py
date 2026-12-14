@@ -37,7 +37,10 @@ def test_investigation_runs_and_waits_for_approval(client):
     for entry in detail["result"]["trace"]:
         if not order or order[-1] != entry["agent"]:
             order.append(entry["agent"])
-    assert order == ["supervisor", "alert_triage", "supervisor", "verification_reporting", "supervisor"]
+    assert order == [
+        "supervisor", "alert_triage", "supervisor", "log_investigation", "supervisor",
+        "verification_reporting", "supervisor",
+    ]
 
 
 def test_history_lists_only_own_investigations(client):

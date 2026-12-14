@@ -1,6 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, field
 
+from app.agents.log_investigation import make_log_investigation_node
 from app.agents.triage import make_triage_node
 from app.agents.verification import make_verification_node
 
@@ -19,6 +20,11 @@ def default_workers(llm) -> dict[str, WorkerSpec]:
         "alert_triage": WorkerSpec(
             node=make_triage_node(llm),
             description="Classifies the alert, assigns preliminary severity, lists suspicious indicators.",
+        ),
+        "log_investigation": WorkerSpec(
+            node=make_log_investigation_node(llm),
+            description="Explains and prioritises the detections found in an uploaded log file, builds the timeline.",
+            requires=("alert_triage",),
         ),
         "verification_reporting": WorkerSpec(
             node=make_verification_node(llm),

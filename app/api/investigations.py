@@ -15,6 +15,7 @@ from app.services.investigation_service import (
     ConflictError,
     create_investigation,
     decide,
+    get_owned_upload,
     run_investigation,
 )
 
@@ -42,7 +43,11 @@ def start_investigation(
     workflow=Depends(get_workflow_dep),
     session_factory: sessionmaker = Depends(get_session_factory),
 ) -> Investigation:
-    investigation = create_investigation(db, user, payload.title, payload.alert_text)
+    if payload.upload_id and get_owned_upload(db, user, payload.upload_id) is None:
+        raise HTTPException(status_code=404, detail="Upload not found.")
+    investigation = create_investigation(
+        db, user, payload.title, payload.alert_text, payload.upload_id
+    )
     background.add_task(run_investigation, investigation.id, workflow, session_factory)
     return investigation
 
