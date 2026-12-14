@@ -12,7 +12,7 @@ from app.config import get_settings
 from app.db.models import (
     Approval, ApprovalDecision, Investigation, InvestigationStatus, UploadedFile, User,
 )
-from app.tools.log_analysis import analyze_log_bytes
+from app.tools.flow_analysis import analyze_upload_bytes
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +109,7 @@ def run_investigation(investigation_id: str, workflow, session_factory: sessionm
                 upload = db.get(UploadedFile, investigation.upload_id)
                 if upload is None or not Path(upload.stored_path).is_file():
                     raise FileNotFoundError("The uploaded log file is no longer available.")
-                log_analysis = analyze_log_bytes(
+                log_analysis = analyze_upload_bytes(
                     Path(upload.stored_path).read_bytes(),
                     upload.original_name,
                     get_settings().max_log_events,

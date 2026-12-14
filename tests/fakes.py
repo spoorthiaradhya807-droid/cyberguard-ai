@@ -77,10 +77,12 @@ class FakeLLM:
         }
         self.error = error
         self.calls: list[str] = []
+        self.messages: dict[str, list] = {}  # the last messages sent for each schema
 
     def with_structured_output(self, schema, **kwargs):
         def run(_messages):
             self.calls.append(schema.__name__)
+            self.messages[schema.__name__] = _messages
             if self.error:
                 raise self.error
             output = self.outputs[schema]

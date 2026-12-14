@@ -21,6 +21,11 @@ Rules:
 - Time order is not cause. Do not say which process or program caused an event unless a detection
   states it (for example, do not say a process 'initiated' a network connection if the log only
   names the host). Say 'afterwards' for order only.
+- A detection with rule ml_flow_anomaly comes from a statistical model with a known false-alarm rate that
+  is stated in the evidence. Say "flagged by the model", never that an attack happened, and compare the
+  flagged share with that false-alarm rate before calling it unusual.
+- The model's "threshold" is a per-flow score cut-off. Never compare it with the number or share of flagged
+  flows (for example, do not write that 83% exceeds the threshold).
 - Do not repeat each detection as its own finding; the system already records those."""
 
 MODEL_CONFIDENCE_CAP = 0.9  # a model never gets to claim near-certainty

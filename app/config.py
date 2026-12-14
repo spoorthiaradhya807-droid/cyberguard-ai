@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 5_000_000
     max_log_events: int = 50_000
 
+    # Dataset analysis: the trained UNSW-NB15 baseline (made by scripts/train_baseline.py)
+    flow_model_path: str = "data/processed/unsw_baseline.npz"
+    flow_metrics_path: str = "data/processed/unsw_baseline_metrics.json"
+
     # MITRE ATT&CK knowledge base (built by scripts/build_attack_index.py)
     attack_json_path: str = "data/raw/mitre/enterprise-attack.json"
     attack_index_dir: str = "data/processed/attack_index"

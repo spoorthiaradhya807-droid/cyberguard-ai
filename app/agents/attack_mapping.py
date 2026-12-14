@@ -44,7 +44,7 @@ FALLBACK_KEYWORD_HINTS = [
     (re.compile(r"exploit|cve-\d|vulnerab", re.IGNORECASE),
      "exploit public-facing application vulnerability remote code execution"),
 ]
-NO_TECHNIQUE_RULES = {"off_hours_logon"}  # a weak signal on its own; there is nothing honest to map
+NO_TECHNIQUE_RULES = {"off_hours_logon", "ml_flow_anomaly"}  # a weak signal / a binary model score: nothing honest to map
 MAX_SOURCES = 12
 CANDIDATES_PER_FINDING = 8
 MAX_PER_FINDING = 3

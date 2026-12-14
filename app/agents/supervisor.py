@@ -96,7 +96,7 @@ def make_supervisor_node(llm, workers: dict[str, WorkerSpec], max_steps: int):
                 if choice.next_agent in candidates:
                     next_agent = choice.next_agent
                     if choice.reason.strip():
-                        note = f" - {choice.reason.strip()[:160]}"
+                        note = f" (model's stated reason, not verified: {choice.reason.strip()[:160]})"
                 else:  # a name that is not allowed right now is never obeyed
                     next_agent = candidates[0]
                     note = (f" (the model suggested '{choice.next_agent[:40]}', which is not allowed now; "

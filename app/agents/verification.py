@@ -16,6 +16,10 @@ Rules:
   unless a verified finding says so; use 'afterwards' for order only.
 - A finding whose claim ends with 'Agent assessment (model-made): unclear' is not shown to relate to the
   incident. Do not describe such CVEs in the analysis; the report table already lists them.
+- The line "Final severity" is the severity of this report. A finding may mention an earlier, lower triage
+  severity; do not repeat that one as the report's severity.
+- A flow-score "threshold" is a per-flow cut-off for the model's score. Never compare it with a count,
+  a percentage or a share of flows.
 - Use measured wording such as "indicates" or "is consistent with". Do not write that a system
   "is compromised" or that something is "confirmed" unless a verified finding says exactly that.
 - In "limitations", state honestly what was not checked or cannot be concluded."""
@@ -237,7 +241,7 @@ def make_verification_node(llm):
                     SystemMessage(REPORT_SYSTEM),
                     HumanMessage(
                         f"Alert type: {state.get('alert_type')}\n"
-                        f"Preliminary severity: {state.get('severity')}\n\n"
+                        f"Final severity: {state.get('severity')}\n\n"
                         f"Verified findings:\n{verified_text}"
                     ),
                 ]
