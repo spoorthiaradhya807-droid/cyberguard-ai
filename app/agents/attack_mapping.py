@@ -1,4 +1,5 @@
 import logging
+import re
 
 from langchain_core.messages import HumanMessage, SystemMessage
 
@@ -38,11 +39,25 @@ RULE_QUERY_HINTS = {
     "service_installed": "create or modify system process windows service persistence",
     "scheduled_task_created": "scheduled task persistence execution",
 }
+# For the fallback finding (no log rule fired) the claim is long and general, so add a hint by keyword.
+FALLBACK_KEYWORD_HINTS = [
+    (re.compile(r"exploit|cve-\d|vulnerab", re.IGNORECASE),
+     "exploit public-facing application vulnerability remote code execution"),
+]
 NO_TECHNIQUE_RULES = {"off_hours_logon"}  # a weak signal on its own; there is nothing honest to map
 MAX_SOURCES = 12
 CANDIDATES_PER_FINDING = 8
 MAX_PER_FINDING = 3
 MODEL_CONFIDENCE_CAP = 0.85
+
+
+def build_query(finding: dict) -> str:
+    rule = finding.get("rule")
+    claim = finding["claim"]
+    if rule:
+        return f"{RULE_QUERY_HINTS.get(rule, '')} {claim}"
+    hints = " ".join(h for pattern, h in FALLBACK_KEYWORD_HINTS if pattern.search(claim))
+    return f"{hints} {claim}".strip()
 
 
 def _next_evidence_number(evidence: list[dict]) -> int:
@@ -77,7 +92,7 @@ def make_attack_mapping_node(llm, store_provider=None):
         candidates: dict[str, list[dict]] = {}
         blocks = []
         for f in sources:
-            query = f"{RULE_QUERY_HINTS.get(f.get('rule') or '', '')} {f['claim']}"
+            query = build_query(f)
             found = store.search(query, CANDIDATES_PER_FINDING)
             candidates[f["id"]] = found
             lines = "\n".join(

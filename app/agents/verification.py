@@ -14,6 +14,8 @@ Rules:
 - Recommended actions are RECOMMENDATIONS for a human analyst. Nothing is executed automatically.
 - Time order is not cause. Do not say that one process or system caused or 'initiated' something
   unless a verified finding says so; use 'afterwards' for order only.
+- A finding whose claim ends with 'Agent assessment (model-made): unclear' is not shown to relate to the
+  incident. Do not describe such CVEs in the analysis; the report table already lists them.
 - Use measured wording such as "indicates" or "is consistent with". Do not write that a system
   "is compromised" or that something is "confirmed" unless a verified finding says exactly that.
 - In "limitations", state honestly what was not checked or cannot be concluded."""
@@ -125,6 +127,23 @@ def build_report_markdown(state: InvestigationState, report: dict, check: dict, 
                 f"| {m['technique_id']} {_cell(m['name'])} | {_cell(', '.join(m['tactics']))} | "
                 f"{m['finding_id']} | {_cell(m['rationale'])} |"
             )
+
+    vulns = [v for v in state.get("vulnerabilities", []) if v.get("finding_id") in check["supported"]]
+    if vulns:
+        lines += [
+            "", "## Vulnerabilities (NVD data - analyst to review)",
+            "| CVE | CVSS | CISA KEV | Related software | Agent assessment |", "|---|---|---|---|---|",
+        ]
+        for v in vulns:
+            score = f"v{v['cvss_version']} {v['cvss_score']} {v['cvss_severity'] or ''}".strip() if v["cvss_score"] is not None else "not scored"
+            where = ", ".join(v["software"]) + (" + named in alert" if v["mentioned_in_alert"] and v["software"] else "") \
+                if v["software"] else "named in alert"
+            lines.append(
+                f"| {v['cve_id']} | {_cell(score)} | {'listed' if v['kev'] else 'not listed'} | {_cell(where)} | "
+                f"{_cell(v['relevance'] + ': ' + v['rationale'])} |"
+            )
+        lines += ["", "_CISA KEV means CISA lists the vulnerability as exploited somewhere in the wild. "
+                      "It does not show that this system was exploited or is vulnerable._"]
 
     lines += ["", "## Unsupported claims (excluded from conclusions)"]
     if check["unsupported"]:

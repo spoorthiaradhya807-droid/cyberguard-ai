@@ -155,3 +155,12 @@ def test_parent_technique_is_dropped_when_its_sub_technique_is_chosen(store):
     ])
     values = run_graph(FakeLLM(mapping=mapping), store)
     assert [m["technique_id"] for m in values["attack_mappings"]] == ["T1110.001"]
+
+
+def test_fallback_query_gets_an_exploitation_hint_only_when_the_claim_mentions_it():
+    from app.agents.attack_mapping import build_query
+
+    exploit = build_query({"claim": "Alert classified as Log4Shell Exploitation Attempt against CVE-2021-44228."})
+    assert exploit.startswith("exploit public-facing application")
+    assert build_query({"claim": "Alert classified as odd logon pattern."}) == "Alert classified as odd logon pattern."
+    assert build_query({"claim": "x", "rule": "brute_force"}).startswith("brute force password guessing")

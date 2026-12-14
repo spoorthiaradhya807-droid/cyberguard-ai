@@ -17,6 +17,8 @@ Rules:
 - Mark each indicator with a role. Attacker-side items (attacker IP, malicious process or command)
   are "suspicious". The targeted host or user account is an "affected_asset", NOT a suspicious
   indicator: a victim is not malicious.
+- Keep the alert's own wording about certainty. If it says "suspected" or "possible", do not write that
+  an attack is "active" or "confirmed", and do not say a system is "vulnerable" unless the alert says so.
 - Be honest about uncertainty: use a lower confidence when evidence is thin."""
 
 MAX_INDICATORS = 25

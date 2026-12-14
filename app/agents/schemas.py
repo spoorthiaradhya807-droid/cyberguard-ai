@@ -75,3 +75,14 @@ class AttackMappingItem(BaseModel):
 
 class AttackMappingResult(BaseModel):
     mappings: list[AttackMappingItem]
+
+
+class VulnAssessmentItem(BaseModel):
+    cve_id: str = Field(description="A CVE id from the provided list, copied exactly")
+    relevance: Literal["likely_related", "possibly_related", "unclear"]
+    rationale: str = Field(description="One sentence that points to words in the CVE description or the findings")
+    confidence: float = Field(description="0.0 to 1.0")
+
+
+class VulnAssessmentResult(BaseModel):
+    assessments: list[VulnAssessmentItem]

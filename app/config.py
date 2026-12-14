@@ -41,6 +41,13 @@ class Settings(BaseSettings):
     attack_json_path: str = "data/raw/mitre/enterprise-attack.json"
     attack_index_dir: str = "data/processed/attack_index"
 
+    # NVD CVE API (public). A free API key makes lookups much faster but is optional.
+    nvd_enabled: bool = True
+    nvd_api_key: str = ""
+    nvd_cache_dir: str = "data/processed/nvd_cache"
+    nvd_cache_hours: float = 24
+    nvd_timeout: float = 20
+
 
 @lru_cache
 def get_settings() -> Settings:

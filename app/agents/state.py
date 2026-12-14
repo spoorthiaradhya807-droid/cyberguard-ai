@@ -30,6 +30,7 @@ class InvestigationState(TypedDict, total=False):
     detections: list[dict]
     timeline: list[dict]
     attack_mappings: list[dict]
+    vulnerabilities: list[dict]
 
 
 def utc_iso() -> str:

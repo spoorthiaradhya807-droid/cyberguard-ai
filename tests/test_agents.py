@@ -23,7 +23,7 @@ def test_workflow_pauses_at_human_approval_and_is_not_completed():
     snapshot = graph.get_state(config)
     assert snapshot.next == ("human_approval",)
     assert snapshot.values["status"] != "completed"
-    assert snapshot.values["completed_agents"] == ["alert_triage", "log_investigation", "attack_mapping", "verification_reporting"]
+    assert snapshot.values["completed_agents"] == ["alert_triage", "log_investigation", "attack_mapping", "vulnerability_research", "verification_reporting"]
 
 
 def test_hallucinated_indicator_is_flagged_unsupported():

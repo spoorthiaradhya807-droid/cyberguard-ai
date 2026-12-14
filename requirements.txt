@@ -15,3 +15,4 @@ email-validator
 pandas
 numpy
 chromadb
+httpx

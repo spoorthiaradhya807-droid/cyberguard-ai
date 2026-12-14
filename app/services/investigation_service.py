@@ -51,7 +51,7 @@ def create_investigation(
 def _result_json(values: dict) -> dict:
     keys = [
         "plan", "alert_type", "findings", "evidence", "verification", "report", "trace", "approval",
-        "log_summary", "detections", "timeline", "attack_mappings",
+        "log_summary", "detections", "timeline", "attack_mappings", "vulnerabilities",
     ]
     return {k: values[k] for k in keys if k in values}
 
