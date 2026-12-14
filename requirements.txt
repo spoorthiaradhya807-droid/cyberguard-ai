@@ -12,3 +12,5 @@ argon2-cffi
 pyjwt
 python-multipart
 email-validator
+pandas
+numpy

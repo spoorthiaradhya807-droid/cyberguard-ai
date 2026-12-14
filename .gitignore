@@ -8,4 +8,5 @@ data/processed/*
 !data/processed/.gitkeep
 chroma_db/
 *.log
+!data/samples/*.log
 data/uploads/
