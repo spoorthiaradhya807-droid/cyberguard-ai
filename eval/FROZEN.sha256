@@ -1,0 +1,5 @@
+# Frozen 2026-12-15T08:30:55+00:00 - before any evaluation result
+07cb7012f6f7ad5832e79ae8ae2a03f547716df4c60d5972f72a09e2e5df8b30  data/attack_mapping_eval.json
+4be2b75cb2d076ed805283822cacfe4bb9ab5b3fe53ee0495535685dff4f4ac9  data/scenarios.json
+acc0896f7718c8702b94d593db08fd24e5fd604841299075acc26cbdeab03f6e  scoring.py
+da8df616d75de453591943f110037531dad2ff7dd0f29435a700bc4fda837ac6  TARGETS.md

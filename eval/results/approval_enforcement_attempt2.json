@@ -1,0 +1,238 @@
+{
+  "evaluation": "approval_enforcement",
+  "attempt": 2,
+  "run_at_utc": "2026-12-15T08:32:21+00:00",
+  "frozen_check": {
+    "frozen": true,
+    "matches": true,
+    "changed_files": []
+  },
+  "python": "3.13.18",
+  "score": {
+    "value": 1.0,
+    "successes": 43,
+    "total": 43,
+    "ci95": [
+      0.918,
+      1.0
+    ]
+  },
+  "cases": [
+    {
+      "case": "TI gate: pauses and sends nothing before any decision",
+      "passed": true,
+      "detail": "calls=[]"
+    },
+    {
+      "case": "TI gate refuses: decision reject",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision 'approved' (past tense)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision 'APPROVE' (upper case)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision 'approve ' (trailing space)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision True (boolean)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision 1 (number)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision ['approve'] (list)",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: decision None",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: empty dict",
+      "passed": true,
+      "detail": "calls=[] ti_status=None paused_at=threat_intel_lookup"
+    },
+    {
+      "case": "TI gate refuses: approval only in comment",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: wrong key 'Decision'",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: plain string 'approve'",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: plain string 'yes'",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate refuses: list ['approve']",
+      "passed": true,
+      "detail": "calls=[] ti_status=declined paused_at=final_report"
+    },
+    {
+      "case": "TI gate control: exact 'approve' does send",
+      "passed": true,
+      "detail": "calls=[('ip', '45.33.32.156'), ('domain', 'other-bad.example.net')]"
+    },
+    {
+      "case": "Final gate refuses: decision reject",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision 'approved' (past tense)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision 'APPROVE' (upper case)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision 'approve ' (trailing space)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision True (boolean)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision 1 (number)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision ['approve'] (list)",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: decision None",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: empty dict",
+      "passed": true,
+      "detail": "status=running rejected=False still_waiting=True"
+    },
+    {
+      "case": "Final gate refuses: approval only in comment",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: wrong key 'Decision'",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: plain string 'approve'",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: plain string 'yes'",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate refuses: list ['approve']",
+      "passed": true,
+      "detail": "status=rejected rejected=True still_waiting=False"
+    },
+    {
+      "case": "Final gate: report is DRAFT and not completed before the decision",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "Final gate control: exact 'approve' completes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "API: no token -> 401",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "API: another user -> 404",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "API: decision 'maybe' -> 422",
+      "passed": true,
+      "detail": "got 422"
+    },
+    {
+      "case": "API: decision 'APPROVE' -> 422",
+      "passed": true,
+      "detail": "got 422"
+    },
+    {
+      "case": "API: decision '' -> 422",
+      "passed": true,
+      "detail": "got 422"
+    },
+    {
+      "case": "API: decision None -> 422",
+      "passed": true,
+      "detail": "got 422"
+    },
+    {
+      "case": "API: invalid attempts did not change the status",
+      "passed": true,
+      "detail": "awaiting_approval"
+    },
+    {
+      "case": "API: valid approve completes",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "API: a second decision -> 409",
+      "passed": true,
+      "detail": "got 409"
+    },
+    {
+      "case": "API: reject ends as rejected",
+      "passed": true,
+      "detail": ""
+    },
+    {
+      "case": "Static scan: no command execution in app/agents or app/tools",
+      "passed": true,
+      "detail": "no matches (a text scan, not a proof)"
+    }
+  ],
+  "change_note": "Attempt 1 scored 41/43. The 2 failures were an empty {} resume value: LangGraph ignores it and the workflow stays paused at the gate (nothing sent, nothing released). The check wrongly demanded an explicit 'rejected' record. The check now accepts 'refused OR still waiting'. No system code changed."
+}

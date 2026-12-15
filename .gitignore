@@ -10,3 +10,4 @@ chroma_db/
 *.log
 !data/samples/*.log
 data/uploads/
+eval/results/_partial*

@@ -1,0 +1,15 @@
+{
+  "note": "Descriptive only. Cases that repeat words from the technique name are easier for keyword-style retrieval.",
+  "cases_sharing_a_name_word": 23,
+  "cases_without": 7,
+  "without_ids": [
+    "M05",
+    "M06",
+    "M11",
+    "M14",
+    "M16",
+    "M25",
+    "M28"
+  ],
+  "recall_at_k_without_shared_word": "7/7"
+}
