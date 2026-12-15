@@ -1,0 +1,44 @@
+# Render Blueprint: two web services from ONE Dockerfile. Secrets are NOT in this file (sync: false = you type them
+# in the Render dashboard). Pick the region closest to your Neon database. See docs/DEPLOYMENT.md.
+services:
+  - type: web
+    name: cyberguard-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    autoDeploy: false
+    envVars:
+      - key: SERVICE_ROLE
+        value: api
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET_KEY
+        generateValue: true          # Render makes a long random value; you never see or paste it
+      - key: GOOGLE_API_KEY
+        sync: false
+      - key: DATABASE_URL
+        sync: false                  # postgresql+psycopg://...  (from Neon)
+      - key: REGISTRATION_ALLOWED_EMAILS
+        sync: false                  # your email(s), comma separated; only these may create accounts
+      - key: GEMINI_MODEL
+        value: gemini-3.5-flash-lite
+      - key: GEMINI_FALLBACK_MODEL
+        value: gemini-3.1-flash-lite
+
+  - type: web
+    name: cyberguard-ui
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    autoDeploy: false
+    envVars:
+      - key: SERVICE_ROLE
+        value: ui
+      - key: CYBERGUARD_API_URL
+        sync: false                  # the public address of cyberguard-api, e.g. https://cyberguard-api.onrender.com

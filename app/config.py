@@ -28,6 +28,16 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_expire_minutes: int = 60
 
+    # Who may create an account. For a public deployment set REGISTRATION_ENABLED=false after you have made your
+    # own account, or list the allowed addresses: REGISTRATION_ALLOWED_EMAILS=me@example.com,@myuniversity.edu
+    registration_enabled: bool = True
+    registration_allowed_emails: str = ""
+
+    # Login protection: failed logins are counted in memory (one server process) per IP+email and per IP.
+    login_max_failures_per_email: int = 5
+    login_max_failures_per_ip: int = 30
+    login_window_seconds: int = 900
+
     # Agent workflow
     max_agent_steps: int = 12
     max_alert_chars: int = 20000

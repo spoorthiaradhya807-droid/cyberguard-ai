@@ -17,5 +17,36 @@ services:
       timeout: 5s
       retries: 10
 
+  # ---- The application (optional local test of the production image) ----
+  #   docker compose --profile app up --build        then open http://localhost:8501
+  # The API reads your .env (database, Gemini key). The UI gets NO secrets: it only needs the API address.
+  api:
+    profiles: ["app"]
+    build: .
+    env_file: .env
+    environment:
+      SERVICE_ROLE: api
+      PORT: "8001"
+      ENVIRONMENT: development   # production mode also needs a real DATABASE_URL, secret and registration rules
+    ports:
+      - "8001:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8001/health')"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+  ui:
+    profiles: ["app"]
+    build: .
+    environment:
+      SERVICE_ROLE: ui
+      PORT: "8501"
+      CYBERGUARD_API_URL: http://api:8001
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+
 volumes:
   cyberguard_pgdata:

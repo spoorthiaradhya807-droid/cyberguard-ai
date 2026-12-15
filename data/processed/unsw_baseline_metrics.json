@@ -1,0 +1,153 @@
+{
+  "trained_at": "2026-12-14T10:48:33+00:00",
+  "model": "numpy logistic regression (L2, Adam, full batch)",
+  "hyperparameters": {
+    "l2": 0.001,
+    "lr": 0.05,
+    "epochs": 600,
+    "threshold": 0.7286430131725238,
+    "holdout": 0.2,
+    "seed": 42
+  },
+  "targets": {
+    "max_false_positive_rate": 0.1,
+    "min_recall": 0.85
+  },
+  "data": {
+    "train_file": {
+      "rows": 175341,
+      "columns": 45,
+      "attack_rows": 119341,
+      "attack_share": 0.6806,
+      "missing_cells": 0,
+      "categories": {
+        "Normal": 56000,
+        "Generic": 40000,
+        "Exploits": 33393,
+        "Fuzzers": 18184,
+        "DoS": 12264,
+        "Reconnaissance": 10491,
+        "Analysis": 2000,
+        "Backdoor": 1746,
+        "Shellcode": 1133,
+        "Worms": 130
+      }
+    },
+    "test_file": {
+      "rows": 82332,
+      "columns": 45,
+      "attack_rows": 45332,
+      "attack_share": 0.5506,
+      "missing_cells": 0,
+      "categories": {
+        "Normal": 37000,
+        "Generic": 18871,
+        "Exploits": 11132,
+        "Fuzzers": 6062,
+        "DoS": 4089,
+        "Reconnaissance": 3496,
+        "Analysis": 677,
+        "Backdoor": 583,
+        "Shellcode": 378,
+        "Worms": 44
+      }
+    }
+  },
+  "holdout_metrics": {
+    "accuracy": 0.921,
+    "precision": 0.952,
+    "recall": 0.9308,
+    "f1": 0.9413,
+    "false_positive_rate": 0.1,
+    "confusion": {
+      "tp": 22217,
+      "tn": 10080,
+      "fp": 1120,
+      "fn": 1651
+    },
+    "roc_auc": 0.9795
+  },
+  "test_metrics_at_chosen_threshold": {
+    "accuracy": 0.842,
+    "precision": 0.8224,
+    "recall": 0.9094,
+    "f1": 0.8637,
+    "false_positive_rate": 0.2407,
+    "confusion": {
+      "tp": 41225,
+      "tn": 28095,
+      "fp": 8905,
+      "fn": 4107
+    },
+    "roc_auc": 0.9484
+  },
+  "test_metrics_at_0.5": {
+    "accuracy": 0.8067,
+    "precision": 0.7479,
+    "recall": 0.979,
+    "f1": 0.848,
+    "false_positive_rate": 0.4044,
+    "confusion": {
+      "tp": 44382,
+      "tn": 22039,
+      "fp": 14961,
+      "fn": 950
+    }
+  },
+  "test_by_category": {
+    "Analysis": {
+      "rows": 677,
+      "flagged_share": 0.9143
+    },
+    "Backdoor": {
+      "rows": 583,
+      "flagged_share": 0.9657
+    },
+    "DoS": {
+      "rows": 4089,
+      "flagged_share": 0.9484
+    },
+    "Exploits": {
+      "rows": 11132,
+      "flagged_share": 0.8947
+    },
+    "Fuzzers": {
+      "rows": 6062,
+      "flagged_share": 0.6288
+    },
+    "Generic": {
+      "rows": 18871,
+      "flagged_share": 0.9912
+    },
+    "Normal (false alarm rate)": {
+      "rows": 37000,
+      "flagged_share": 0.2407
+    },
+    "Reconnaissance": {
+      "rows": 3496,
+      "flagged_share": 0.9485
+    },
+    "Shellcode": {
+      "rows": 378,
+      "flagged_share": 0.8783
+    },
+    "Worms": {
+      "rows": 44,
+      "flagged_share": 0.9091
+    }
+  },
+  "always_attack_baseline": {
+    "accuracy": 0.5506,
+    "precision": 0.5506,
+    "recall": 1.0,
+    "f1": 0.7102,
+    "false_positive_rate": 1.0,
+    "confusion": {
+      "tp": 45332,
+      "tn": 0,
+      "fp": 37000,
+      "fn": 0
+    }
+  },
+  "targets_met_on_test": false
+}

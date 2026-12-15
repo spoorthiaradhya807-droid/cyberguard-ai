@@ -52,3 +52,12 @@ def client(fake_llm):
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()
+
+
+@pytest.fixture(autouse=True)
+def _fresh_login_limits():
+    from app.api.auth import reset_login_limits
+
+    reset_login_limits()
+    yield
+    reset_login_limits()

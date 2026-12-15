@@ -3,7 +3,7 @@
 Multi-Agent Cybersecurity Investigation and Threat Analysis System
 (LangGraph supervisor + 7 cooperating agents, human-in-the-loop approval).
 
-Status: Step 12B - history filters, dashboard, report and record downloads.
+Status: Step 14 - Docker image, Render blueprint, production hardening. See docs/DEPLOYMENT.md.
 
 ## Setup (Windows PowerShell)
 ```

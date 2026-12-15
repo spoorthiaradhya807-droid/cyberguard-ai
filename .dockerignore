@@ -1,0 +1,18 @@
+# Never send secrets, local data, tests or git history into the image.
+.git
+.gitignore
+.venv
+**/__pycache__
+*.pyc
+.env
+.env.*
+*.zip
+tests
+eval
+docs
+.pytest_cache
+data/raw
+data/uploads
+data/processed/attack_index
+data/processed/nvd_cache
+chroma_db
