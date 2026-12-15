@@ -1,0 +1,156 @@
+{
+  "evaluation": "scenarios",
+  "attempt": 0,
+  "run_at_utc": "2026-12-15T08:42:09+00:00",
+  "frozen_check": {
+    "frozen": true,
+    "matches": true,
+    "changed_files": []
+  },
+  "python": "3.12.10",
+  "models": {
+    "primary": "gemini-3.5-flash-lite",
+    "fallback": "gemini-3.1-flash-lite"
+  },
+  "repeats": 1,
+  "summary": {
+    "runs": 1,
+    "scored_runs": 1,
+    "E4_classification": {
+      "confusion": {
+        "tp": 1,
+        "fn": 0,
+        "fp": 0,
+        "tn": 0
+      },
+      "recall": {
+        "value": 1.0,
+        "successes": 1,
+        "total": 1,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      },
+      "precision": {
+        "value": 1.0,
+        "successes": 1,
+        "total": 1,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      },
+      "accuracy": {
+        "value": 1.0,
+        "successes": 1,
+        "total": 1,
+        "ci95": [
+          0.207,
+          1.0
+        ]
+      }
+    },
+    "E4_severity_in_accepted_set": {
+      "value": 1.0,
+      "successes": 1,
+      "total": 1,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "E5_runs_with_overclaim": {
+      "value": 0.0,
+      "successes": 0,
+      "total": 1,
+      "ci95": [
+        0.0,
+        0.793
+      ]
+    },
+    "E5_scenarios_with_overclaim_in_any_run": [],
+    "E5_key_facts_mentioned": {
+      "value": 1.0,
+      "successes": 2,
+      "total": 2,
+      "ci95": [
+        0.342,
+        1.0
+      ]
+    },
+    "E6_mean_supported_ratio": 1.0,
+    "E7_reached_final_gate": {
+      "value": 1.0,
+      "successes": 1,
+      "total": 1,
+      "ci95": [
+        0.207,
+        1.0
+      ]
+    },
+    "E7_consistency": {
+      "value": null,
+      "successes": 0,
+      "total": 0,
+      "ci95": [
+        0.0,
+        1.0
+      ]
+    },
+    "mean_seconds_per_run": 8.2
+  },
+  "runs": [
+    {
+      "scenario": "S01",
+      "repeat": 1,
+      "error": null,
+      "reached_final_gate": true,
+      "gates": [
+        "final_report"
+      ],
+      "has_report": true,
+      "severity": "critical",
+      "alert_type": "Suspected Ransomware Activity",
+      "findings": 8,
+      "checked": 8,
+      "supported": 8,
+      "unsupported": [],
+      "overclaims": [],
+      "mentions": {
+        "found": 2,
+        "total": 2,
+        "missing": []
+      },
+      "executive_summary": "An incident involving suspected ransomware activity has been detected on host FILE01, classified with a final severity of critical [F1, F2]. The activity involved confirmed malicious indicators consistent with a ransomware attack, including shadow copy deletion, mass file renaming, and ransom note creation [F1].",
+      "claims": [
+        "F1: Alert classified as 'Suspected Ransomware Activity' with preliminary severity 'critical'. The alert shows confirmed malicious indicators consistent with a ransomware attack, including shadow copy deletion using vssadmin, mass file renaming across multiple folders, and the creation of a ransom note in multiple directories.",
+        "F2: Affected host: FILE01 - Target host where the suspected ransomware activity took place.",
+        "F3: Affected user: svc-files - User account utilized to execute the shadow copy deletion command.",
+        "F4: Suspicious process: cmd.exe - Process used to execute the administrative command line utility.",
+        "F5: Suspicious command_line: vssadmin delete shadows /all /quiet - Command used to delete volume shadow copies, a typical tactic used by ransomware to prevent file recovery.",
+        "F6: Affected file_path: D:\\Shares\\Finance - Target directory where mass file renaming occurred.",
+        "F7: Suspicious file_path: README_RESTORE.txt - Ransom note file created across multiple folders.",
+        "F8: Finding F1 maps to ATT&CK T1486 Data Encrypted for Impact (tactic: Impact). The finding notes confirmed malicious indicators consistent with a ransomware attack including mass file renaming and the creation of a ransom note."
+      ],
+      "trace_agents": [
+        "supervisor",
+        "supervisor",
+        "alert_triage",
+        "supervisor",
+        "log_investigation",
+        "supervisor",
+        "attack_mapping",
+        "supervisor",
+        "threat_intel",
+        "supervisor",
+        "vulnerability_research",
+        "supervisor",
+        "verification_reporting",
+        "supervisor"
+      ],
+      "seconds": 8.2
+    }
+  ],
+  "change_note": ""
+}

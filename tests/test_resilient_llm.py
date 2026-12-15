@@ -62,3 +62,14 @@ def test_permanent_errors_are_not_retried_and_skip_the_backup():
     with pytest.raises(ValueError):
         chain.invoke("x")
     assert primary.attempts == 1 and backup.attempts == 0
+
+
+def test_dropped_connections_are_retried():
+    """Regression found by the Step 13 evaluation: WinError 10054 (httpx.ConnectError) ended whole runs."""
+    import httpx
+
+    for error in (httpx.ConnectError("[WinError 10054] connection forcibly closed"), httpx.ReadError("reset"),
+                  ConnectionResetError("reset by peer")):
+        primary = StubModel(errors=[error, error])
+        chain = ResilientLLM(primary, attempts=4, wait=FAST).with_structured_output(dict)
+        assert chain.invoke("x") == "OK" and primary.attempts == 3

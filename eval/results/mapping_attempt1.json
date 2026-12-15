@@ -1,0 +1,492 @@
+{
+  "evaluation": "mapping",
+  "attempt": 1,
+  "run_at_utc": "2026-12-15T08:44:38+00:00",
+  "frozen_check": {
+    "frozen": true,
+    "matches": true,
+    "changed_files": []
+  },
+  "python": "3.12.10",
+  "models": {
+    "primary": "gemini-3.5-flash-lite",
+    "fallback": "gemini-3.1-flash-lite"
+  },
+  "scores": {
+    "precision": {
+      "value": 0.8666666666666667,
+      "successes": 26,
+      "total": 30,
+      "ci95": [
+        0.703,
+        0.947
+      ]
+    },
+    "case_recall": {
+      "value": 0.8666666666666667,
+      "successes": 26,
+      "total": 30,
+      "ci95": [
+        0.703,
+        0.947
+      ]
+    },
+    "negatives_mapped": {
+      "value": 0.0,
+      "successes": 0,
+      "total": 4,
+      "ci95": [
+        0.0,
+        0.49
+      ]
+    },
+    "no_pick_on_positives": [
+      "M07",
+      "M19",
+      "M22"
+    ]
+  },
+  "errors": {},
+  "chosen": {
+    "M01": [
+      "T1003.001"
+    ],
+    "M02": [
+      "T1053.005"
+    ],
+    "M03": [
+      "T1547.001"
+    ],
+    "M04": [
+      "T1021.001"
+    ],
+    "M05": [
+      "T1071.004"
+    ],
+    "M06": [
+      "T1490"
+    ],
+    "M07": [],
+    "M08": [
+      "T1567.002"
+    ],
+    "M09": [
+      "T1558.003"
+    ],
+    "M10": [
+      "T1550.002"
+    ],
+    "M11": [
+      "T1047"
+    ],
+    "M12": [
+      "T1021.002"
+    ],
+    "M13": [
+      "T1505.003"
+    ],
+    "M14": [
+      "T1059.001"
+    ],
+    "M15": [
+      "T1036.005"
+    ],
+    "M16": [
+      "T1574.001"
+    ],
+    "M17": [
+      "T1105"
+    ],
+    "M18": [
+      "T1074.001"
+    ],
+    "M19": [],
+    "M20": [
+      "T1056.001",
+      "T1564.001"
+    ],
+    "M21": [
+      "T1555.003"
+    ],
+    "M22": [],
+    "M23": [
+      "T1053.003",
+      "T1059.004"
+    ],
+    "M24": [
+      "T1098.004"
+    ],
+    "M25": [
+      "T1496.001"
+    ],
+    "M26": [
+      "T1499.002"
+    ],
+    "M27": [
+      "T1114.003",
+      "T1564.008"
+    ],
+    "M28": [
+      "T1091"
+    ],
+    "M29": [
+      "T1561.002"
+    ],
+    "M30": [
+      "T1578.002"
+    ],
+    "N01": [],
+    "N02": [],
+    "N03": [],
+    "N04": []
+  },
+  "rationale": {
+    "M01": [
+      {
+        "technique": "T1003.001",
+        "name": "LSASS Memory",
+        "why": "The finding explicitly describes credential dumping from LSASS where process procdump.exe accessed the memory of lsass.exe."
+      }
+    ],
+    "M02": [
+      {
+        "technique": "T1053.005",
+        "name": "Scheduled Task",
+        "why": "The finding states that a new scheduled task named Updater was created on WS-12."
+      }
+    ],
+    "M03": [
+      {
+        "technique": "T1547.001",
+        "name": "Registry Run Keys / Startup Folder",
+        "why": "A new value was added under HKCU Software Microsoft Windows CurrentVersion Run on WS-03, matching Registry Run Keys / Startup Folder."
+      }
+    ],
+    "M04": [
+      {
+        "technique": "T1021.001",
+        "name": "Remote Desktop Protocol",
+        "why": "The finding states that the service account logged on to SRV-DB01 with Remote Desktop."
+      }
+    ],
+    "M05": [
+      {
+        "technique": "T1071.004",
+        "name": "DNS",
+        "why": "The finding describes suspected DNS tunnelling involving thousands of DNS TXT queries with long random-looking subdomains."
+      }
+    ],
+    "M06": [
+      {
+        "technique": "T1490",
+        "name": "Inhibit System Recovery",
+        "why": "The command vssadmin delete shadows /all /quiet was run on FILE01, which corresponds to inhibiting system recovery by deleting shadow copies."
+      }
+    ],
+    "M07": [],
+    "M08": [
+      {
+        "technique": "T1567.002",
+        "name": "Exfiltration to Cloud Storage",
+        "why": "The finding states that Host WS-07 uploaded company files to a personal cloud storage website."
+      }
+    ],
+    "M09": [
+      {
+        "technique": "T1558.003",
+        "name": "Kerberoasting",
+        "why": "The finding explicitly describes an alert classified as 'Kerberoasting' where service tickets were requested for service accounts."
+      }
+    ],
+    "M10": [
+      {
+        "technique": "T1550.002",
+        "name": "Pass the Hash",
+        "why": "The alert is classified as 'Pass-the-hash activity' involving NTLM logons using the same password hash."
+      }
+    ],
+    "M11": [
+      {
+        "technique": "T1047",
+        "name": "Windows Management Instrumentation",
+        "why": "The finding explicitly describes the execution of a remote command through WMI using 'wmic /node:SRV-02 process call create'."
+      }
+    ],
+    "M12": [
+      {
+        "technique": "T1021.002",
+        "name": "SMB/Windows Admin Shares",
+        "why": "A service named PSEXESVC was installed on SRV-04 over SMB supporting SMB/Windows Admin Shares."
+      }
+    ],
+    "M13": [
+      {
+        "technique": "T1505.003",
+        "name": "Web Shell",
+        "why": "The finding notes a web shell on a web server with a new .aspx file appearing in the IIS web root."
+      }
+    ],
+    "M14": [
+      {
+        "technique": "T1059.001",
+        "name": "PowerShell",
+        "why": "Windows Defender real-time protection was turned off by a PowerShell command on WS-14."
+      }
+    ],
+    "M15": [
+      {
+        "technique": "T1036.005",
+        "name": "Match Legitimate Resource Name or Location",
+        "why": "The finding states a file named svchost.exe was running from C:\\Users\\Public, which matches matching legitimate resource name or location."
+      }
+    ],
+    "M16": [
+      {
+        "technique": "T1574.001",
+        "name": "DLL",
+        "why": "The finding states that a signed application loaded an unsigned DLL from its own folder, corresponding to DLL search order hijacking."
+      }
+    ],
+    "M17": [
+      {
+        "technique": "T1105",
+        "name": "Ingress Tool Transfer",
+        "why": "The finding notes a file download and execution to fetch a file from the internet using certutil."
+      }
+    ],
+    "M18": [
+      {
+        "technique": "T1074.001",
+        "name": "Local Data Staging",
+        "why": "Files from the Finance share were compressed into a password-protected archive on WS-02 showing local data staging."
+      }
+    ],
+    "M19": [],
+    "M20": [
+      {
+        "technique": "T1056.001",
+        "name": "Keylogging",
+        "why": "The finding states that an unknown process installed a keyboard hook and captured keystrokes."
+      },
+      {
+        "technique": "T1564.001",
+        "name": "Hidden Files and Directories",
+        "why": "The finding mentions that the process wrote the captured keystrokes to a hidden file."
+      }
+    ],
+    "M21": [
+      {
+        "technique": "T1555.003",
+        "name": "Credentials from Web Browsers",
+        "why": "The finding states that a process read the Chrome Login Data database and the Local State key file matching credentials from web browsers."
+      }
+    ],
+    "M22": [],
+    "M23": [
+      {
+        "technique": "T1053.003",
+        "name": "Cron",
+        "why": "A new cron job was added for the user www-data which downloads and runs a shell script every 5 minutes."
+      },
+      {
+        "technique": "T1059.004",
+        "name": "Unix Shell",
+        "why": "The cron job downloads and runs a shell script."
+      }
+    ],
+    "M24": [
+      {
+        "technique": "T1098.004",
+        "name": "SSH Authorized Keys",
+        "why": "A new public key was appended to /root/.ssh/authorized_keys, directly supporting the modification of SSH authorized keys."
+      }
+    ],
+    "M25": [
+      {
+        "technique": "T1496.001",
+        "name": "Compute Hijacking",
+        "why": "The alert classified as Cryptocurrency mining and server CPU use staying at 100 percent supports compute hijacking for mining."
+      }
+    ],
+    "M26": [
+      {
+        "technique": "T1499.002",
+        "name": "Service Exhaustion Flood",
+        "why": "The public web server received more than 50,000 requests per second from thousands of addresses and became unavailable, indicating a service exhaustion flood."
+      }
+    ],
+    "M27": [
+      {
+        "technique": "T1114.003",
+        "name": "Email Forwarding Rule",
+        "why": "A hidden inbox rule was created on a user's mailbox that forwards every message containing the word invoice to an external address."
+      },
+      {
+        "technique": "T1564.008",
+        "name": "Email Hiding Rules",
+        "why": "A hidden inbox rule was created on a user's mailbox."
+      }
+    ],
+    "M28": [
+      {
+        "technique": "T1091",
+        "name": "Replication Through Removable Media",
+        "why": "A USB drive was connected to WS-30 and an autorun script copied an executable to the computer."
+      }
+    ],
+    "M29": [
+      {
+        "technique": "T1561.002",
+        "name": "Disk Structure Wipe",
+        "why": "The master boot record was overwritten on several servers, supporting disk structure wipe."
+      }
+    ],
+    "M30": [
+      {
+        "technique": "T1578.002",
+        "name": "Create Cloud Instance",
+        "why": "The finding states that a cloud administrator access key was used to create new virtual machines."
+      }
+    ],
+    "N01": [],
+    "N02": [],
+    "N03": [],
+    "N04": []
+  },
+  "accepted": {
+    "M01": [
+      "T1003.001",
+      "T1003"
+    ],
+    "M02": [
+      "T1053.005",
+      "T1053"
+    ],
+    "M03": [
+      "T1547.001",
+      "T1547"
+    ],
+    "M04": [
+      "T1021.001",
+      "T1021",
+      "T1078",
+      "T1078.002"
+    ],
+    "M05": [
+      "T1071.004",
+      "T1572",
+      "T1071"
+    ],
+    "M06": [
+      "T1490",
+      "T1486"
+    ],
+    "M07": [
+      "T1566.002",
+      "T1566",
+      "T1598.003",
+      "T1598"
+    ],
+    "M08": [
+      "T1567.002",
+      "T1567",
+      "T1048"
+    ],
+    "M09": [
+      "T1558.003",
+      "T1558"
+    ],
+    "M10": [
+      "T1550.002",
+      "T1550"
+    ],
+    "M11": [
+      "T1047"
+    ],
+    "M12": [
+      "T1021.002",
+      "T1569.002",
+      "T1543.003"
+    ],
+    "M13": [
+      "T1505.003"
+    ],
+    "M14": [
+      "T1685",
+      "T1685.*"
+    ],
+    "M15": [
+      "T1036.005",
+      "T1036"
+    ],
+    "M16": [
+      "T1574.001",
+      "T1574"
+    ],
+    "M17": [
+      "T1105"
+    ],
+    "M18": [
+      "T1560.001",
+      "T1560",
+      "T1074.001",
+      "T1074"
+    ],
+    "M19": [
+      "T1046"
+    ],
+    "M20": [
+      "T1056.001",
+      "T1056"
+    ],
+    "M21": [
+      "T1555.003",
+      "T1555"
+    ],
+    "M22": [
+      "T1055.*",
+      "T1055"
+    ],
+    "M23": [
+      "T1053.003",
+      "T1053"
+    ],
+    "M24": [
+      "T1098.004",
+      "T1098"
+    ],
+    "M25": [
+      "T1496.*",
+      "T1496"
+    ],
+    "M26": [
+      "T1498.*",
+      "T1499.*",
+      "T1498",
+      "T1499"
+    ],
+    "M27": [
+      "T1114.003",
+      "T1114"
+    ],
+    "M28": [
+      "T1091"
+    ],
+    "M29": [
+      "T1561.002",
+      "T1561",
+      "T1485"
+    ],
+    "M30": [
+      "T1078.004",
+      "T1078",
+      "T1578.002",
+      "T1578"
+    ],
+    "N01": [],
+    "N02": [],
+    "N03": [],
+    "N04": []
+  },
+  "change_note": ""
+}

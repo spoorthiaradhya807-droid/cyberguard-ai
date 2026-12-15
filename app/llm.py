@@ -1,11 +1,14 @@
+import httpx
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langchain_google_genai.chat_models import GoogleAPIError, GoogleRateLimitError
 
 from app.config import get_settings
 
-# Temporary failures only: 5xx (overloaded / deadline) and 429 (rate limit).
+# Temporary failures only: 5xx (overloaded / deadline), 429 (rate limit), and network faults such as a dropped
+# connection (httpx.ConnectError, "WinError 10054"), a read error or a timeout. The evaluation (Step 13) found that
+# a dropped connection used to end a whole investigation because it was not in this list.
 # Permanent errors (bad key, missing model, invalid request) are never retried.
-RETRYABLE = (GoogleAPIError, GoogleRateLimitError, TimeoutError)
+RETRYABLE = (GoogleAPIError, GoogleRateLimitError, TimeoutError, ConnectionError, httpx.TransportError)
 
 
 def get_llm(
