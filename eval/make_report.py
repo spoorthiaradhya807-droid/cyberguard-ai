@@ -35,6 +35,19 @@ def ge(p: dict | None, target: float) -> bool | None:
     return None if not p or p.get("value") is None else p["value"] >= target
 
 
+def scenario_verdicts(att: dict) -> dict[str, str]:
+    """E4-E7 verdicts for one scenarios attempt, using the same rules as the summary table."""
+    S = att["summary"]
+    c = S["E4_classification"]
+    n_scn = len({r_["scenario"] for r_ in att["runs"]})
+    ok4 = None if c["recall"]["value"] is None else (ge(c["recall"], 0.85) and ge(c["precision"], 0.80) and ge(S["E4_severity_in_accepted_set"], 0.75))
+    ok5 = (len(S["E5_scenarios_with_overclaim_in_any_run"]) <= max(1, math.floor(0.10 * n_scn))) and ge(S["E5_key_facts_mentioned"], 0.85)
+    ratio = S["E6_mean_supported_ratio"]
+    ok6 = None if ratio is None else ratio >= 0.90
+    ok7 = ge(S["E7_reached_final_gate"], 0.95) and (ge(S["E7_consistency"], 0.80) if S["E7_consistency"]["total"] else None)
+    return {"E4": verdict(ok4), "E5": verdict(ok5), "E6": verdict(ok6), "E7": verdict(ok7)}
+
+
 def build() -> str:
     lines: list[str] = []
     rows: list[tuple[str, str, str, str]] = []  # id, what, result, verdict
@@ -114,6 +127,17 @@ def build() -> str:
         for r_ in wrong:
             by_scn.setdefault(r_["scenario"], []).append(r_["severity"])
         detail.append("Severity given per scenario: " + "; ".join(f"{k}: {', '.join(v)}" for k, v in sorted(by_scn.items())) + "\n")
+        if len(sc) > 1:
+            att_lines = []
+            for a in sc:
+                v, A = scenario_verdicts(a), a["summary"]
+                att_lines.append(
+                    f"- attempt {a['attempt']}: E4 {v['E4']}; E5 {v['E5']} (overclaim in {len(A['E5_scenarios_with_overclaim_in_any_run'])} scenario(s)); "
+                    f"E6 {v['E6']} (supported ratio {A['E6_mean_supported_ratio']}); "
+                    f"E7 {v['E7']} (final gate {A['E7_reached_final_gate']['successes']}/{A['E7_reached_final_gate']['total']}, "
+                    f"consistency {A['E7_consistency']['successes']}/{A['E7_consistency']['total']})"
+                    + (f". Change: {a['change_note']}" if a.get("change_note") else ""))
+            detail.append("### E4-E7 Scenarios - all attempts (the table above shows the latest; earlier attempts are NOT hidden)\n" + "\n".join(att_lines) + "\n")
     else:
         for i, w in (("E4", "Alert classification (escalate or not)"), ("E5", "Overclaiming and key facts"), ("E6", "Evidence-supported claims"), ("E7", "Workflow reliability")):
             rows.append((i, w, "-", "not run"))
